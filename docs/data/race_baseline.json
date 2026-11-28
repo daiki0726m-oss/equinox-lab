@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-28T10:33:58.272657+09:00",
+ "generated_at": "2026-11-29T00:56:55.115340+09:00",
  "capture": {
   "groups": {
    "flat": {
@@ -17,37 +17,37 @@
       "label": "11-12頭",
       "min": 11,
       "max": 12,
-      "n": 176,
-      "cap5": 0.2727,
-      "cap7": 0.4034,
-      "avg_captured": 2.051
+      "n": 178,
+      "cap5": 0.2753,
+      "cap7": 0.4045,
+      "avg_captured": 2.056
      },
      {
       "label": "13-14頭",
       "min": 13,
       "max": 14,
-      "n": 165,
-      "cap5": 0.2,
-      "cap7": 0.2909,
-      "avg_captured": 1.921
+      "n": 167,
+      "cap5": 0.2036,
+      "cap7": 0.2934,
+      "avg_captured": 1.928
      },
      {
       "label": "15-16頭",
       "min": 15,
       "max": 16,
-      "n": 338,
-      "cap5": 0.1775,
-      "cap7": 0.2396,
-      "avg_captured": 1.751
+      "n": 342,
+      "cap5": 0.1754,
+      "cap7": 0.2398,
+      "avg_captured": 1.746
      },
      {
       "label": "17頭以上",
       "min": 17,
       "max": 99,
-      "n": 76,
-      "cap5": 0.0921,
-      "cap7": 0.1974,
-      "avg_captured": 1.5
+      "n": 80,
+      "cap5": 0.1,
+      "cap7": 0.2,
+      "avg_captured": 1.538
      }
     ]
    },
@@ -57,46 +57,46 @@
       "label": "10頭以下",
       "min": 0,
       "max": 10,
-      "n": 176,
-      "cap5": 0.5852,
-      "cap7": 0.7614,
-      "avg_captured": 2.5
+      "n": 179,
+      "cap5": 0.581,
+      "cap7": 0.7654,
+      "avg_captured": 2.492
      },
      {
       "label": "11-12頭",
       "min": 11,
       "max": 12,
-      "n": 154,
-      "cap5": 0.3377,
-      "cap7": 0.487,
-      "avg_captured": 2.182
+      "n": 156,
+      "cap5": 0.3397,
+      "cap7": 0.4872,
+      "avg_captured": 2.186
      },
      {
       "label": "13-14頭",
       "min": 13,
       "max": 14,
-      "n": 147,
-      "cap5": 0.3197,
-      "cap7": 0.449,
+      "n": 148,
+      "cap5": 0.3176,
+      "cap7": 0.4527,
       "avg_captured": 2.088
      },
      {
       "label": "15-16頭",
       "min": 15,
       "max": 16,
-      "n": 284,
-      "cap5": 0.3134,
-      "cap7": 0.3838,
-      "avg_captured": 1.989
+      "n": 288,
+      "cap5": 0.316,
+      "cap7": 0.3854,
+      "avg_captured": 1.993
      },
      {
       "label": "17頭以上",
       "min": 17,
       "max": 99,
-      "n": 68,
-      "cap5": 0.1765,
-      "cap7": 0.25,
-      "avg_captured": 1.75
+      "n": 69,
+      "cap5": 0.1739,
+      "cap7": 0.2464,
+      "avg_captured": 1.754
      }
     ]
    }
@@ -121,23 +121,23 @@
       "label": "11-12頭",
       "min": 11,
       "max": 12,
-      "n": 2098,
+      "n": 2100,
       "trio_median": 4010,
-      "trio_over10k": 0.2526
+      "trio_over10k": 0.2524
      },
      {
       "label": "13-14頭",
       "min": 13,
       "max": 14,
-      "n": 2340,
-      "trio_median": 6210,
-      "trio_over10k": 0.3662
+      "n": 2342,
+      "trio_median": 6200,
+      "trio_over10k": 0.3659
      },
      {
       "label": "15-16頭",
       "min": 15,
       "max": 16,
-      "n": 5263,
+      "n": 5267,
       "trio_median": 9130,
       "trio_over10k": 0.476
      },
@@ -145,9 +145,9 @@
       "label": "17頭以上",
       "min": 17,
       "max": 99,
-      "n": 925,
-      "trio_median": 12390,
-      "trio_over10k": 0.5589
+      "n": 929,
+      "trio_median": 12360,
+      "trio_over10k": 0.5576
      }
     ]
    },
@@ -157,41 +157,41 @@
       "label": "10頭以下",
       "min": 0,
       "max": 10,
-      "n": 1457,
+      "n": 1460,
       "trio_median": 1380,
-      "trio_over10k": 0.094
+      "trio_over10k": 0.0938
      },
      {
       "label": "11-12頭",
       "min": 11,
       "max": 12,
-      "n": 1567,
-      "trio_median": 2950,
-      "trio_over10k": 0.1985
+      "n": 1569,
+      "trio_median": 2960,
+      "trio_over10k": 0.1989
      },
      {
       "label": "13-14頭",
       "min": 13,
       "max": 14,
-      "n": 1957,
+      "n": 1958,
       "trio_median": 4360,
-      "trio_over10k": 0.2785
+      "trio_over10k": 0.2783
      },
      {
       "label": "15-16頭",
       "min": 15,
       "max": 16,
-      "n": 4857,
+      "n": 4861,
       "trio_median": 5120,
-      "trio_over10k": 0.3319
+      "trio_over10k": 0.3318
      },
      {
       "label": "17頭以上",
       "min": 17,
       "max": 99,
-      "n": 1122,
-      "trio_median": 7350,
-      "trio_over10k": 0.4171
+      "n": 1123,
+      "trio_median": 7340,
+      "trio_over10k": 0.4167
      }
     ]
    }
@@ -278,16 +278,16 @@
     "sample_period": "2026-09-06〜2026-11-29"
    }
   },
-  "keep_reason": "週末の途中 (土曜の予想の確定 (9:30) 後)",
+  "keep_reason": "週末の途中 (日曜 = 土曜の予想は確定済み)",
   "if_rebuilt": {
    "thresholds": {
-    "S": 32.3,
-    "A": 19.9,
-    "B": 12.4,
-    "C": 6.9
+    "S": 32.6,
+    "A": 20.3,
+    "B": 12.6,
+    "C": 7.0
    },
    "n": 400,
-   "sample_period": "2026-09-06〜2026-11-29"
+   "sample_period": "2026-09-13〜2026-11-29"
   }
  },
  "bet_gate": {
@@ -312,12 +312,12 @@
   "dispersion_ratio": 1.13,
   "dispersion_ratio_limit": 1.4,
   "prev_model_deployed_at": "2026-11-22 06:56:30",
-  "keep_reason": "週末の途中 (土曜の予想の確定 (9:30) 後)",
+  "keep_reason": "週末の途中 (日曜 = 土曜の予想は確定済み)",
   "sunday_check": {
    "available": false,
-   "n": 14,
+   "n": 25,
    "model_deployed_at": "2026-11-24 22:33:15",
-   "note": "現モデルだけの窓の使えるレースが 14 件 (< 30) → 比較しない"
+   "note": "現モデルだけの窓の使えるレースが 25 件 (< 30) → 比較しない"
   }
  },
  "confidence_adjust_watch": {
@@ -328,26 +328,26 @@
   ],
   "population": "新しい補正で信頼度が付き、1円以上張った平場の確定レース (実額)",
   "band": {
-   "n": 11,
-   "spend": 13200,
-   "ret": 5690,
-   "roi": 0.4311
+   "n": 13,
+   "spend": 15600,
+   "ret": 7550,
+   "roi": 0.484
   },
   "rest": {
-   "n": 43,
-   "spend": 66800,
-   "ret": 65000,
-   "roi": 0.9731
+   "n": 48,
+   "spend": 73600,
+   "ret": 68130,
+   "roi": 0.9257
   },
   "rule": "帯の n≥30 かつ (帯−残り) の95%CI上端<0 で要レビュー",
   "diff": {
-   "est": -0.542,
+   "est": -0.4417,
    "ci95": [
-    -1.1471,
-    0.0252
+    -1.0212,
+    0.0988
    ],
-   "top_day_share_of_band_return": 0.4411
+   "top_day_share_of_band_return": 0.3325
   },
-  "status": "サンプル不足 (帯 n=11 < 30)"
+  "status": "サンプル不足 (帯 n=13 < 30)"
  }
 }
