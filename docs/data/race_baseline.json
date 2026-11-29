@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-30T03:55:01.283226+09:00",
+ "generated_at": "2026-11-30T06:59:42.261033+09:00",
  "capture": {
   "groups": {
    "flat": {
@@ -283,7 +283,7 @@
    "thresholds": {
     "S": 33.1,
     "A": 20.2,
-    "B": 12.3,
+    "B": 12.4,
     "C": 6.9
    },
    "n": 400,
@@ -323,7 +323,7 @@
    },
    "thresholds_current_window": {
     "top_prob": 0.1605,
-    "top3_sum": 0.4073
+    "top3_sum": 0.4062
    },
    "block_rate_kept": {
     "top_prob": 0.1613,
