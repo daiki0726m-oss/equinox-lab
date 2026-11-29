@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-11-29T08:53:57.247523+09:00",
+ "generated_at": "2026-11-30T00:53:50.816842+09:00",
  "capture": {
   "groups": {
    "flat": {
@@ -8,46 +8,46 @@
       "label": "10頭以下",
       "min": 0,
       "max": 10,
-      "n": 150,
-      "cap5": 0.4467,
-      "cap7": 0.6133,
-      "avg_captured": 2.333
+      "n": 151,
+      "cap5": 0.4503,
+      "cap7": 0.6159,
+      "avg_captured": 2.338
      },
      {
       "label": "11-12頭",
       "min": 11,
       "max": 12,
-      "n": 178,
-      "cap5": 0.2753,
-      "cap7": 0.4045,
+      "n": 179,
+      "cap5": 0.2737,
+      "cap7": 0.4078,
       "avg_captured": 2.056
      },
      {
       "label": "13-14頭",
       "min": 13,
       "max": 14,
-      "n": 167,
-      "cap5": 0.2036,
-      "cap7": 0.2934,
-      "avg_captured": 1.928
+      "n": 172,
+      "cap5": 0.2093,
+      "cap7": 0.3023,
+      "avg_captured": 1.936
      },
      {
       "label": "15-16頭",
       "min": 15,
       "max": 16,
-      "n": 342,
-      "cap5": 0.1754,
-      "cap7": 0.2398,
-      "avg_captured": 1.746
+      "n": 346,
+      "cap5": 0.1734,
+      "cap7": 0.2428,
+      "avg_captured": 1.737
      },
      {
       "label": "17頭以上",
       "min": 17,
       "max": 99,
-      "n": 80,
-      "cap5": 0.1,
-      "cap7": 0.2,
-      "avg_captured": 1.538
+      "n": 82,
+      "cap5": 0.0976,
+      "cap7": 0.1951,
+      "avg_captured": 1.537
      }
     ]
    },
@@ -57,51 +57,51 @@
       "label": "10頭以下",
       "min": 0,
       "max": 10,
-      "n": 179,
-      "cap5": 0.581,
-      "cap7": 0.7654,
+      "n": 181,
+      "cap5": 0.5801,
+      "cap7": 0.768,
       "avg_captured": 2.492
      },
      {
       "label": "11-12頭",
       "min": 11,
       "max": 12,
-      "n": 156,
-      "cap5": 0.3397,
-      "cap7": 0.4872,
-      "avg_captured": 2.186
+      "n": 159,
+      "cap5": 0.3396,
+      "cap7": 0.4843,
+      "avg_captured": 2.182
      },
      {
       "label": "13-14頭",
       "min": 13,
       "max": 14,
-      "n": 148,
-      "cap5": 0.3176,
-      "cap7": 0.4527,
-      "avg_captured": 2.088
+      "n": 151,
+      "cap5": 0.3113,
+      "cap7": 0.457,
+      "avg_captured": 2.086
      },
      {
       "label": "15-16頭",
       "min": 15,
       "max": 16,
-      "n": 288,
-      "cap5": 0.316,
-      "cap7": 0.3854,
+      "n": 290,
+      "cap5": 0.3138,
+      "cap7": 0.3897,
       "avg_captured": 1.993
      },
      {
       "label": "17頭以上",
       "min": 17,
       "max": 99,
-      "n": 69,
-      "cap5": 0.1739,
-      "cap7": 0.2464,
-      "avg_captured": 1.754
+      "n": 70,
+      "cap5": 0.1714,
+      "cap7": 0.2429,
+      "avg_captured": 1.729
      }
     ]
    }
   },
-  "period": "2026-05-10〜2026-11-28",
+  "period": "2026-05-10〜2026-11-29",
   "excluded_post_start": 126,
   "source": "predictions_cache に残る各レースの予測の印 (発走前に作られたものだけ。配信していないレースも含む) × 確定着順 (平場 / 未勝利・新馬・障害 を分けて集計)"
  },
@@ -113,7 +113,7 @@
       "label": "10頭以下",
       "min": 0,
       "max": 10,
-      "n": 2337,
+      "n": 2338,
       "trio_median": 1730,
       "trio_over10k": 0.1027
      },
@@ -121,33 +121,33 @@
       "label": "11-12頭",
       "min": 11,
       "max": 12,
-      "n": 2100,
+      "n": 2101,
       "trio_median": 4010,
-      "trio_over10k": 0.2524
+      "trio_over10k": 0.2523
      },
      {
       "label": "13-14頭",
       "min": 13,
       "max": 14,
-      "n": 2342,
-      "trio_median": 6200,
-      "trio_over10k": 0.3659
+      "n": 2347,
+      "trio_median": 6190,
+      "trio_over10k": 0.366
      },
      {
       "label": "15-16頭",
       "min": 15,
       "max": 16,
-      "n": 5267,
+      "n": 5271,
       "trio_median": 9130,
-      "trio_over10k": 0.476
+      "trio_over10k": 0.4762
      },
      {
       "label": "17頭以上",
       "min": 17,
       "max": 99,
-      "n": 929,
-      "trio_median": 12360,
-      "trio_over10k": 0.5576
+      "n": 931,
+      "trio_median": 12330,
+      "trio_over10k": 0.5564
      }
     ]
    },
@@ -157,46 +157,46 @@
       "label": "10頭以下",
       "min": 0,
       "max": 10,
-      "n": 1460,
+      "n": 1462,
       "trio_median": 1380,
-      "trio_over10k": 0.0938
+      "trio_over10k": 0.0937
      },
      {
       "label": "11-12頭",
       "min": 11,
       "max": 12,
-      "n": 1569,
+      "n": 1572,
       "trio_median": 2960,
-      "trio_over10k": 0.1989
+      "trio_over10k": 0.1985
      },
      {
       "label": "13-14頭",
       "min": 13,
       "max": 14,
-      "n": 1958,
+      "n": 1961,
       "trio_median": 4360,
-      "trio_over10k": 0.2783
+      "trio_over10k": 0.2784
      },
      {
       "label": "15-16頭",
       "min": 15,
       "max": 16,
-      "n": 4861,
+      "n": 4863,
       "trio_median": 5120,
-      "trio_over10k": 0.3318
+      "trio_over10k": 0.3317
      },
      {
       "label": "17頭以上",
       "min": 17,
       "max": 99,
-      "n": 1123,
-      "trio_median": 7340,
-      "trio_over10k": 0.4167
+      "n": 1124,
+      "trio_median": 7350,
+      "trio_over10k": 0.4164
      }
     ]
    }
   },
-  "period": "2020-01-05〜2026-11-28",
+  "period": "2020-01-05〜2026-11-29",
   "source": "確定配当 (全レース、平場 / 未勝利・新馬・障害 を分けて集計)"
  },
  "confidence": {
@@ -278,16 +278,16 @@
     "sample_period": "2026-09-06〜2026-11-29"
    }
   },
-  "keep_reason": "週末の途中 (日曜 = 土曜の予想は確定済み)",
+  "keep_reason": "週末の途中 (連続開催の途中 (2026-11-29 から続く土日以外の開催日))",
   "if_rebuilt": {
    "thresholds": {
     "S": 33.1,
-    "A": 20.3,
-    "B": 12.6,
-    "C": 7.0
+    "A": 20.2,
+    "B": 12.3,
+    "C": 6.9
    },
    "n": 400,
-   "sample_period": "2026-09-13〜2026-11-29"
+   "sample_period": "2026-09-13〜2026-11-30"
   }
  },
  "bet_gate": {
@@ -312,12 +312,35 @@
   "dispersion_ratio": 1.13,
   "dispersion_ratio_limit": 1.4,
   "prev_model_deployed_at": "2026-11-22 06:56:30",
-  "keep_reason": "週末の途中 (日曜 = 土曜の予想は確定済み)",
+  "keep_reason": "週末の途中 (連続開催の途中 (2026-11-29 から続く土日以外の開催日))",
   "sunday_check": {
-   "available": false,
-   "n": 25,
+   "available": true,
+   "n": 31,
    "model_deployed_at": "2026-11-24 22:33:15",
-   "note": "現モデルだけの窓の使えるレースが 25 件 (< 30) → 比較しない"
+   "thresholds_kept": {
+    "top_prob": 0.1523,
+    "top3_sum": 0.3905
+   },
+   "thresholds_current_window": {
+    "top_prob": 0.1605,
+    "top3_sum": 0.4073
+   },
+   "block_rate_kept": {
+    "top_prob": 0.1613,
+    "top3_sum": 0.0968,
+    "either": 0.1613
+   },
+   "block_rate_current_window": {
+    "top_prob": 0.3226,
+    "top3_sum": 0.2258,
+    "either": 0.3548
+   },
+   "diff_pt": {
+    "top_prob": -16.1,
+    "top3_sum": -12.9,
+    "either": -19.4
+   },
+   "note": "閾値は据え置き (KEEP_BET_GATE)。比較のみ"
   }
  },
  "confidence_adjust_watch": {
@@ -328,26 +351,26 @@
   ],
   "population": "新しい補正で信頼度が付き、1円以上張った平場の確定レース (実額)",
   "band": {
-   "n": 13,
-   "spend": 15600,
+   "n": 15,
+   "spend": 18000,
    "ret": 7550,
-   "roi": 0.484
+   "roi": 0.4194
   },
   "rest": {
-   "n": 48,
-   "spend": 73600,
-   "ret": 68130,
-   "roi": 0.9257
+   "n": 53,
+   "spend": 80700,
+   "ret": 90830,
+   "roi": 1.1255
   },
   "rule": "帯の n≥30 かつ (帯−残り) の95%CI上端<0 で要レビュー",
   "diff": {
-   "est": -0.4417,
+   "est": -0.7061,
    "ci95": [
-    -1.0212,
-    0.0988
+    -1.3084,
+    -0.1468
    ],
    "top_day_share_of_band_return": 0.3325
   },
-  "status": "サンプル不足 (帯 n=13 < 30)"
+  "status": "サンプル不足 (帯 n=15 < 30)"
  }
 }
