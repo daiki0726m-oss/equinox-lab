@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-11-29T06:06:45.026006+09:00",
+  "generated_at": "2026-11-29T11:22:03.204020+09:00",
   "today": "2026-11-29 (Sun)",
   "weekday": 6,
   "slots": {
@@ -23,20 +23,30 @@
     },
     "weekend_morning_predict": {
       "slot": "weekend_morning_predict",
-      "status": "future",
+      "status": "ok_late",
       "expected": "07:00 JST",
+      "deadline": "09:30 JST",
+      "recent_success": {
+        "created_at": "2026-11-29T02:41:54+09:00",
+        "title": "cron",
+        "event": "schedule",
+        "delay_minutes": -258
+      },
+      "delay_minutes": -258,
       "workflow": "auto_post_x.yml"
     },
     "odds_flash": {
       "slot": "odds_flash",
-      "status": "future",
+      "status": "missed",
       "expected": "09:00 JST",
+      "deadline": "09:15 JST",
       "workflow": "auto_post_x.yml"
     },
     "post_predict": {
       "slot": "post_predict",
-      "status": "future",
+      "status": "missed",
       "expected": "09:30 JST",
+      "deadline": "11:00 JST",
       "workflow": "auto_post_x.yml"
     },
     "results": {
@@ -71,28 +81,46 @@
     },
     "fetch_sunday": {
       "slot": "fetch_sunday",
-      "status": "missing",
+      "status": "ok_late",
       "expected": "05:00 JST",
       "deadline": "09:00 JST",
-      "fallback_mode": "auto",
-      "action": "gh workflow run auto_post_x.yml --ref main -f mode=auto",
+      "recent_success": {
+        "created_at": "2026-11-29T10:11:12+09:00",
+        "title": "📅 fetch weekend races",
+        "event": "schedule",
+        "delay_minutes": 311
+      },
+      "delay_minutes": 311,
       "workflow": "fetch_weekend_races.yml"
     },
     "dashboard_predictions": {
       "slot": "dashboard_predictions",
       "status": "ok",
       "expected": "開催日は常時",
-      "actual": "24レース (exported_at=2026-11-29T05:59:02.582480+09:00)"
+      "actual": "24レース (exported_at=2026-11-29T11:21:43.778897+09:00)"
     }
   },
   "summary": {
     "ok": 1,
-    "missing": 1,
-    "future": 4,
+    "missing": 0,
+    "future": 1,
     "not_today": 7,
-    "missed": 0,
+    "missed": 2,
     "ok_delayed": 0,
-    "ok_late": 0
+    "ok_late": 2
   },
-  "missed_slots": []
+  "missed_slots": [
+    {
+      "slot": "odds_flash",
+      "workflow": "auto_post_x.yml",
+      "expected": "09:00 JST",
+      "deadline": "09:15 JST"
+    },
+    {
+      "slot": "post_predict",
+      "workflow": "auto_post_x.yml",
+      "expected": "09:30 JST",
+      "deadline": "11:00 JST"
+    }
+  ]
 }
