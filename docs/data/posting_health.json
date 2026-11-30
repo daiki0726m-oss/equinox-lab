@@ -1,12 +1,15 @@
 {
-  "generated_at": "2026-11-30T03:56:11.380883+09:00",
+  "generated_at": "2026-11-30T09:56:56.754104+09:00",
   "today": "2026-11-30 (Mon)",
   "weekday": 0,
   "slots": {
     "morning": {
       "slot": "morning",
-      "status": "future",
+      "status": "ok_delayed",
       "expected": "07:30 JST",
+      "actual": "2026-11-30T02:07:19+09:00",
+      "delay_minutes": -323,
+      "event": "schedule",
       "workflow": "auto_post_x.yml"
     },
     "weekday": {
@@ -47,9 +50,12 @@
     },
     "fetch_monday": {
       "slot": "fetch_monday",
-      "status": "future",
+      "status": "missing",
       "expected": "06:00 JST",
-      "workflow": "fetch_weekend_races.yml"
+      "deadline": "09:00 JST",
+      "fallback_mode": "auto",
+      "workflow": "fetch_weekend_races.yml",
+      "note": "deadline 超過だが生成系のため復旧を継続 (#150c)"
     },
     "fetch_wednesday": {
       "slot": "fetch_wednesday",
@@ -78,11 +84,11 @@
   },
   "summary": {
     "ok": 0,
-    "missing": 0,
-    "future": 4,
+    "missing": 1,
+    "future": 2,
     "not_today": 8,
     "missed": 0,
-    "ok_delayed": 0,
+    "ok_delayed": 1,
     "ok_late": 0
   },
   "missed_slots": []
