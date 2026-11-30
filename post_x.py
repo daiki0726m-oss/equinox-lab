@@ -826,7 +826,7 @@ def _fetch_predictions_from_pages(date_str):
                         # キーがある時だけ渡す (無い = 内訳も旧指数 → si_avg を使う)
                         **{k: h[k] for k in ('si_avg_v', 'si_latest_v') if k in h},
                         # #175: 影の印と印に使った点数表 (この経路で投稿した日も posted_marks に凍結するため)
-                        **{k: h[k] for k in ('mark_shadow', 'sc_model') if k in h},
+                        **{k: h[k] for k in ('mark_shadow', 'sc_model', 'sc_ver') if k in h},
                         'jockey_name': h.get('jockey_name', ''),
                     })
 
@@ -1153,6 +1153,9 @@ def cmd_predict(args):
             if _shadow:
                 _posted_shadow[rid] = {'sc_model': next((_p.get('sc_model') for _p in preds
                                                          if _p.get('sc_model')), ''),
+                                       # #187: 点数表ファイルの版 (作り直した後の比較を混ぜない)
+                                       'sc_ver': next((_p.get('sc_ver') for _p in preds
+                                                       if _p.get('sc_ver')), ''),
                                        'marks': _shadow}
 
         bet_tweets.append(t)

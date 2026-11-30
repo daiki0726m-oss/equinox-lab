@@ -14,9 +14,13 @@ Threads (Meta) の long-lived token は60日有効。発行から24時間経過�
     → 成功時、新トークンを stdout の最終行に出力 (メッセージは stderr)
 
   # GitHub Actions
-  GITHUB_OUTPUT があれば new_token / expires_days を output に書き出す。
+  workflow は stdout の1行を受けて gh secret set に渡す (ログ・output には書かない)。
 
-終了コード: 0=成功 / 1=refresh失敗(失効含む) / 2=トークン未設定
+  # 登録し直した直後の確認 (#188): 読み取りだけの API (/me) を1回叩き、THREADS_USER_ID と一致するか見る
+  python3 scripts/refresh_threads_token.py --check
+    → refresh はしない (発行から24時間未満のトークンは refresh できず、失敗と区別がつかないため)
+
+終了コード: 0=成功 / 1=refresh失敗・確認失敗(失効含む) / 2=トークン未設定
 """
 import os
 import sys
@@ -28,19 +32,61 @@ import urllib.error
 REFRESH_URL = "https://graph.threads.net/refresh_access_token"
 
 
-def _load_token() -> str | None:
-    """post_x.py:load_threads_client と同じく .env → 環境変数の順で読む。"""
-    env_path = os.path.join(os.path.dirname(os.path.dirname(__file__)), ".env")
+def _load_env(key: str) -> str | None:
+    """post_x.py:load_threads_client と同じ読み方: .env を全部読み (同じキーは後の行が勝つ)、
+    値が無い・空なら環境変数。"""
+    env_path = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), ".env")
+    env_vars = {}
     if os.path.exists(env_path):
         with open(env_path) as f:
             for line in f:
                 line = line.strip()
-                if line.startswith("#") or "=" not in line:
-                    continue
-                k, v = line.split("=", 1)
-                if k.strip() == "THREADS_ACCESS_TOKEN":
-                    return v.strip().strip('"').strip("'")
-    return os.environ.get("THREADS_ACCESS_TOKEN")
+                if "=" in line and not line.startswith("#"):
+                    k, v = line.split("=", 1)
+                    env_vars[k.strip()] = v.strip().strip('"').strip("'")
+    return env_vars.get(key) or os.environ.get(key)
+
+
+def _load_token() -> str | None:
+    return _load_env("THREADS_ACCESS_TOKEN")
+
+
+ME_URL = "https://graph.threads.net/v1.0/me"
+
+
+def check(token: str) -> int:
+    """読み取りだけの確認。トークンが有効で、投稿先の THREADS_USER_ID と同じアカウントか。
+    トークンの値は一切出力しない (公開リポジトリの Actions ログは誰でも読める)。"""
+    url = f"{ME_URL}?{urllib.parse.urlencode({'fields': 'id,username', 'access_token': token})}"
+    try:
+        with urllib.request.urlopen(url, timeout=30) as resp:
+            data = json.loads(resp.read().decode())
+    except urllib.error.HTTPError as e:
+        body = e.read().decode(errors="replace")
+        try:
+            err = json.loads(body).get("error") or {}
+            body = f"code={err.get('code')} type={err.get('type')} message={err.get('message')}"
+        except ValueError:
+            body = body[:200]
+        print(f"❌ トークンが使えない (HTTP {e.code}): {body}", file=sys.stderr)
+        print("   → Meta for Developers で長期トークンを発行し直し、THREADS_ACCESS_TOKEN を登録し直してください",
+              file=sys.stderr)
+        return 1
+    except Exception as e:  # noqa: BLE001
+        print(f"❌ 確認できなかった (通信エラー): {type(e).__name__}", file=sys.stderr)
+        return 1
+    uid = (_load_env("THREADS_USER_ID") or "").strip()
+    got = str(data.get("id", ""))
+    print(f"✅ トークンは有効 (アカウント @{data.get('username', '?')})", file=sys.stderr)
+    if not uid:
+        print("⚠️ THREADS_USER_ID が未設定 — 投稿にはこのアカウントの id が必要", file=sys.stderr)
+        return 1
+    if got != uid:
+        print("❌ THREADS_USER_ID がこのトークンのアカウントと違う — 投稿は失敗する。"
+              "THREADS_USER_ID をこのアカウントの id に登録し直してください", file=sys.stderr)
+        return 1
+    print("✅ THREADS_USER_ID とも一致 — 投稿できる状態", file=sys.stderr)
+    return 0
 
 
 def main() -> int:
@@ -48,6 +94,8 @@ def main() -> int:
     if not token:
         print("❌ THREADS_ACCESS_TOKEN が未設定 (.env / 環境変数)", file=sys.stderr)
         return 2
+    if "--check" in sys.argv[1:]:
+        return check(token)
 
     params = urllib.parse.urlencode({
         "grant_type": "th_refresh_token",
@@ -83,13 +131,8 @@ def main() -> int:
 
     print(f"✅ Threads token refresh 成功 (新しい有効期限: 約 {days} 日)", file=sys.stderr)
 
-    gh_output = os.environ.get("GITHUB_OUTPUT")
-    if gh_output:
-        # 後続 step で gh secret set に使う。値はログに出さない。
-        with open(gh_output, "a") as f:
-            f.write(f"new_token={new_token}\n")
-            f.write(f"expires_days={days}\n")
-        print("   → GITHUB_OUTPUT に new_token を書き出しました", file=sys.stderr)
+    # #188: 以前はここで GITHUB_OUTPUT に new_token を書いていたが、workflow は stdout で受けており
+    # 使っていなかった。登録前の新しいトークンは Actions の自動マスクの対象外なので、書かない。
 
     # stdout には新トークンのみ (1行)。NEW_TOKEN=$(...) で受けられる。
     print(new_token)

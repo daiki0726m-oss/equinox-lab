@@ -16,6 +16,12 @@ on:
     # 毎週日曜 03:00 UTC = 12:00 JST。60日有効なので週次で十分な安全マージン。
     - cron: '0 3 * * 0'
   workflow_dispatch:
+    inputs:
+      mode:
+        description: 'refresh = 延長して登録し直す / check = 登録し直した直後の確認 (トークンは読み取りだけ、PAT は使い捨ての Secret で書き込みまで)'
+        type: choice
+        options: [refresh, check]
+        default: refresh
 
 permissions:
   contents: read
@@ -30,7 +36,42 @@ jobs:
         with:
           python-version: '3.11'
 
+      # #188: 登録し直した直後の確認。発行から24時間未満のトークンは refresh できないので、
+      # 読み取りだけの API (/me) で「有効か」「THREADS_USER_ID と同じアカウントか」を見る。
+      # THREADS_TOKEN_PAT は毎週の延長で THREADS_ACCESS_TOKEN を書き換えるのが役目なので、
+      # (1) この repo の Secret を読めるか (共同編集者でない・期限切れ・対象 repo 違い・権限不足が分かる。
+      #     公開 repo の公開鍵 /actions/secrets/public-key は誰でも読めるので確認にならない)
+      # (2) 実際に書けるか (使い捨ての Secret THREADS_PAT_PROBE を作って消す) まで確かめる。
+      # トークンの確認が失敗しても PAT の状態は必ず出す。
+      - name: Check Threads token and PAT
+        if: github.event_name == 'workflow_dispatch' && inputs.mode == 'check'
+        env:
+          THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
+          THREADS_USER_ID: ${{ secrets.THREADS_USER_ID }}
+          GH_TOKEN: ${{ secrets.THREADS_TOKEN_PAT }}
+        run: |
+          set +e
+          python3 scripts/refresh_threads_token.py --check
+          RC=$?
+          set -e
+          if [ -z "$GH_TOKEN" ]; then
+            echo "⚠️ THREADS_TOKEN_PAT なし — 毎週の延長はできても THREADS_ACCESS_TOKEN を登録し直せず、60日後に失効する"
+            RC=1
+          elif ! gh api "repos/$GITHUB_REPOSITORY/actions/secrets/THREADS_ACCESS_TOKEN" >/dev/null 2>&1; then
+            echo "❌ THREADS_TOKEN_PAT でこのリポジトリの Secret を読めない (期限切れ・対象リポジトリ違い・Secrets の権限なし)"
+            RC=1
+          elif printf 'probe' | gh secret set THREADS_PAT_PROBE --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh secret delete THREADS_PAT_PROBE --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1 \
+              || echo "ℹ️ 確認用の Secret THREADS_PAT_PROBE を消せなかった (害は無い。手で消してよい)"
+            echo "✅ THREADS_TOKEN_PAT でこのリポジトリの Secret を読み書きできる — 毎週の延長で自動で登録し直される"
+          else
+            echo "❌ THREADS_TOKEN_PAT で Secret を読めるが書けない (Secrets の権限が Read only) — Read and write にしてください"
+            RC=1
+          fi
+          exit $RC
+
       - name: Refresh & update Threads token
+        if: github.event_name != 'workflow_dispatch' || inputs.mode != 'check'
         env:
           THREADS_ACCESS_TOKEN: ${{ secrets.THREADS_ACCESS_TOKEN }}
           GH_TOKEN: ${{ secrets.THREADS_TOKEN_PAT }}
@@ -53,7 +94,7 @@ jobs:
           echo "✅ THREADS_ACCESS_TOKEN を自動更新しました (約60日延長)"
 
       - name: Notify failure (Issue)
-        if: failure()
+        if: failure() && (github.event_name != 'workflow_dispatch' || inputs.mode != 'check')
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |

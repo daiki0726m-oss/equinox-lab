@@ -1510,8 +1510,15 @@ def cmd_predict(args):
             # 買い目には一切使わない。毎週 scripts/scorecard_shadow_report.py が、実際の印と
             # 影の印それぞれから組む買い方の回収率を同じレースで並べる (戻すかどうかの判断材料)。
             _sc_name = (_SCORECARD or {}).get('_sc_model', '') if _sc_ok else ''
+            # #187: 点数表ファイルの版。比較は今のファイルと同じ版で選んだレースだけを数える
+            try:
+                from ml.scorecard import files_version as _sc_files_version
+                _sc_ver = _sc_files_version() if _sc_ok else ''
+            except Exception:
+                _sc_ver = ''
             for p in sorted_preds:
                 p['sc_model'] = _sc_name
+                p['sc_ver'] = _sc_ver
             if _sc_ok:
                 import math as _m
 
@@ -1679,6 +1686,8 @@ def cmd_predict(args):
             # 使わなかった方の点数表で選んだ印 (影の印)。毎週の比較 (scorecard_shadow_report) の材料
             "sc_model": p.get("sc_model", ""),
             "mark_shadow": p.get("mark_shadow", ""),
+            # #187: その2つの点数表ファイルの版 ("base12/roi12")。作り直した後の比較を混ぜないため
+            "sc_ver": p.get("sc_ver", ""),
             # #169: 予想時点で取消と分かっている馬。印の候補から外した判定を下流 (投稿の
             # 💡能力値1位・Threads の能力値ランキング) にも渡す。旧 cache には無い = False 扱い。
             "scratched": bool(p.get("_scratched", False)),

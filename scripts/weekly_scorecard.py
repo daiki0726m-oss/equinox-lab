@@ -839,7 +839,7 @@ def main():
         traceback.print_exc()
         degraded.append(f"v3/v2 の対応比較が例外で落ちた ({type(e).__name__})")
     try:
-        # #175: 回収型の点数表 vs 旧点数表 (影の印) の回収率。戻す基準の判定も出る
+        # #175/#187: 回収型の点数表 vs 旧点数表 (影の印) の回収率。切り替えの基準の判定も出る
         import scorecard_shadow_report as ssr
         print("\n=== 回収型の点数表 vs 旧点数表 (#175) ===")
         _s = ssr.summarize(ssr.score(ssr.collect_all_races()))

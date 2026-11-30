@@ -469,6 +469,28 @@ def shadow_model_name(live=None):
     return "base" if (live or live_model_name()) == "roi" else "roi"
 
 
+_FILES_VERSION = {}
+
+
+def files_version():
+    """印と影の印を選んだ点数表ファイルの版 "<base の sha1 先頭12桁>/<roi の sha1 先頭12桁>" (#187)。
+    予想のたびに各馬に sc_ver として残し、毎週の比較 (scripts/scorecard_shadow_report.py) は
+    今のファイルと同じ版で選んだレースだけを並べる (点数表を作り直したら、その予想から数え直す)。
+    ファイルが無い方は "none"。1プロセスで1回だけ読む。"""
+    key = tuple(MODEL_PATHS[k] for k in ("base", "roi"))
+    if key not in _FILES_VERSION:
+        import hashlib
+        parts = []
+        for p in key:
+            try:
+                with open(p, "rb") as f:
+                    parts.append(hashlib.sha1(f.read()).hexdigest()[:12])
+            except OSError:
+                parts.append("none")
+        _FILES_VERSION[key] = "/".join(parts)
+    return _FILES_VERSION[key]
+
+
 def _read(p):
     with open(p, "rb") as f:
         return pickle.load(f)

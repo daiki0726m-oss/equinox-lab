@@ -171,10 +171,10 @@ jobs:
             fi
           fi
 
-      # #175: 印を回収型の点数表に切り替えた (2026-11-18)。使わなかった方の点数表の印 (影の印) と
-      # 同じレースの回収率を毎週並べ、戻す基準 (7種平均の差の95%上限<0、300R以上) に当たったら
-      # Issue にする (印を戻すのは人が config/prediction_flags.yml を base にする)。
-      - name: 🔁 回収型の点数表 vs 旧点数表 (#175)
+      # #175/#187: 回収型と旧点数表の印 (使わなかった方は影の印) の回収率を毎週同じレースで並べ、
+      # 切り替えの基準 (印に使っていない方が7種平均で z≥1.645、300R・10日以上) に当たったら
+      # Issue にする (切り替えるのは人が config/prediction_flags.yml の MARKS_SCORECARD_MODEL を変える)。
+      - name: 🔁 回収型の点数表 vs 旧点数表 (#175/#187)
         if: always() && steps.check.outputs.run == 'true'
         continue-on-error: true
         env:
@@ -185,10 +185,11 @@ jobs:
           CODE=$?
           set -e
           cat /tmp/shadow.md || true
-          echo "比較の終了コード: $CODE (0=継続/保留/材料なし 10=戻す基準に該当 11=影の印が欠けている それ以外=失敗)"
+          echo "比較の終了コード: $CODE (0=継続/保留/材料なし 10=切り替えの基準に該当 11=影の印が欠けている それ以外=失敗)"
           case "$CODE" in
             0) exit 0 ;;
-            10) TITLE="🔻 回収型の点数表: 戻す基準に該当 (#175)" ;;
+            10) TO=$(python3 -c "import json; print(json.load(open('docs/data/scorecard_shadow.json')).get('switch_to') or '?')" 2>/dev/null || echo '?')
+                TITLE="🔀 印の点数表: 切り替えの基準に該当 → $TO (#187)" ;;
             11) TITLE="⚠️ 回収型の比較: 影の印が欠けている (#175)" ;;
             *) TITLE="⚠️ 回収型の比較スクリプトが失敗 (#175)" ;;
           esac
@@ -201,11 +202,26 @@ jobs:
             gh issue comment "$OPEN" --body "$BODY" || echo "⚠️ Issue コメント失敗"
             exit 0
           fi
-          # 人が「戻さない」と判断して閉じた Issue は8週間は作り直さない (#169 と同じ考え方)
+          # 人が「切り替えない」と判断して閉じた Issue は8週間は作り直さない (#169 と同じ考え方)。
+          # #187: 題名に切り替え先を入れたので向きの違う Issue は別扱い。点数表ファイルを作り直して
+          # 比較が数え直しになった後は抑止しない: 抑止するのは models.compare_from (今の版で印がそろった
+          # 最初の開催日) より後に閉じた Issue だけ。compare_from が無ければ抑止しない。
           RECENT=$(gh issue list --state closed --search "\"$TITLE\" in:title" --json title,closedAt \
             --jq "map(select(.title == \"$TITLE\") | .closedAt) | max // empty" 2>/dev/null || true)
-          if [ -n "$RECENT" ] && [ "$(python3 -c "import datetime as d,sys; t=d.datetime.fromisoformat(sys.argv[1].replace('Z','+00:00')); print(int((d.datetime.now(d.timezone.utc)-t).days < 56))" "$RECENT")" = "1" ]; then
-            echo "ℹ️ 同じ Issue が $RECENT に閉じられている (8週間以内) → 作り直さない"
+          if [ -n "$RECENT" ] && [ "$(python3 - "$RECENT" <<'PY'
+          import datetime as d, json, sys
+          t = d.datetime.fromisoformat(sys.argv[1].replace('Z', '+00:00'))
+          recent = (d.datetime.now(d.timezone.utc) - t).days < 56
+          try:
+              cf = (json.load(open('docs/data/scorecard_shadow.json')).get('models') or {}).get('compare_from')
+          except Exception:
+              cf = None
+          # compare_from は開催日 (JST の YYYYMMDD)。閉じた日 (JST) がそれより後なら今の比較についての判断
+          closed_jst = (t + d.timedelta(hours=9)).strftime('%Y%m%d')
+          print(int(bool(recent and cf and closed_jst > cf)))
+          PY
+          )" = "1" ]; then
+            echo "ℹ️ 同じ Issue が $RECENT に閉じられている (8週間以内・今の比較について) → 作り直さない"
             exit 0
           fi
           gh issue create --title "$TITLE" --body "$BODY" || echo "⚠️ Issue 作成失敗"
