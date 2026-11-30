@@ -59,6 +59,8 @@ jobs:
     permissions:
       contents: write
       actions: write   # ← cron 不発時に auto_post_x.yml を内部 dispatch できるように
+    env:
+      BOOK_RULES_KEY: ${{ secrets.BOOK_RULES_KEY }}   # #184 血統の得意条件の復号鍵 (無ければ付かないだけ)
     steps:
       # 🕖 #182 (2026-11-28): 朝の予想生成 (auto_post_x の ensure_runner、07時台) に早めに起こされた時は
       # 08:25 JST まで待ってから始める。11/28 は 07:14 の予想生成の後、runner の起動 cron (08:30〜) と

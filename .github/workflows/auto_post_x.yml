@@ -241,6 +241,8 @@ jobs:
     #   組み合わさると、1本のハング run が後続を最大6時間ブロックし、
     #   その間の投稿スロットが丸ごと失われる。実測の最長は38分。
     timeout-minutes: 45
+    env:
+      BOOK_RULES_KEY: ${{ secrets.BOOK_RULES_KEY }}   # #184 血統の得意条件の復号鍵 (無ければ付かないだけ)
     steps:
       - uses: actions/checkout@v4
 

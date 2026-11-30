@@ -916,6 +916,21 @@ def api_predict_date(date_str):
 
                 # ── キャッシュに保存 ──
                 with get_db() as conn:
+                    # #184: この画面の作り直しは predict.py 専用の欄 (🧬の blood_buy/blood_fade) を
+                    # 計算しない。既存のキャッシュにあれば馬番で引き継ぎ、ローカルで開いただけで
+                    # 🧬が消える (そのまま push すると本番からも消える) のを防ぐ。
+                    try:
+                        _old = conn.execute("SELECT predictions_json FROM predictions_cache WHERE race_id = ?",
+                                            (race_id,)).fetchone()
+                        if _old:
+                            _prev = {h.get("horse_number"): h for h in json.loads(_old[0])}
+                            for _h in horses:
+                                _o = _prev.get(_h.get("horse_number"))
+                                if _o is not None and "blood_buy" in _o:
+                                    _h["blood_buy"] = _o.get("blood_buy", "")
+                                    _h["blood_fade"] = _o.get("blood_fade", "")
+                    except Exception:
+                        pass
                     # #152: INSERT OR REPLACE は渡していない列を NULL に落とすため、
                     # posted_at (seal) と posted_marks_json (投稿印の凍結記録) まで
                     # 消えていた。seal が消えると predict --force も通ってしまう。

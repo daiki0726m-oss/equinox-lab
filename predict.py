@@ -1625,6 +1625,22 @@ def cmd_predict(args):
                 else: reasons.append("出走歴なし or 特徴量不足")
             p["reasons"] = reasons[:3]
 
+        # ── #184: 血統の得意条件 (表示専用。印・買い目・信頼度には使わない) ──
+        # 書籍由来の条件データは暗号化して同梱し、鍵 (BOOK_RULES_KEY) のある環境でだけ付く。
+        # None = 判定できなかった (鍵なし・復号失敗・例外・障害) → 欄ごと書かない。
+        # {}   = 判定して該当なし → 全頭に '' を書く。実戦の成績表はこの2つを区別して数える。
+        _blood = None
+        try:
+            import blood_signal as _bs
+            with get_db() as _bc:
+                _blood = _bs.flags_for_race(_bc, race_id)
+            if _blood is not None:
+                print(f"  🧬 血統の得意条件: 買い該当 {sum(1 for v in _blood.values() if v.get('blood_buy'))}頭"
+                      f" / 消し該当 {sum(1 for v in _blood.values() if v.get('blood_fade'))}頭")
+        except Exception as _be:
+            print(f"  ⚠️ 血統の得意条件をスキップ: {type(_be).__name__}")
+            _blood = None
+
         cache_json = json.dumps([{
             "horse_number": p["horse_number"],
             "horse_name": p["horse_name"],
@@ -1673,6 +1689,11 @@ def cmd_predict(args):
             # #169: 予想時点で取消と分かっている馬。印の候補から外した判定を下流 (投稿の
             # 💡能力値1位・Threads の能力値ランキング) にも渡す。旧 cache には無い = False 扱い。
             "scratched": bool(p.get("_scratched", False)),
+            # #184: 血統の得意条件の確度 ('reproduced'/'approx'/'text_only'/'')。表示専用。
+            # 判定できなかったレース (_blood is None) は欄ごと書かない
+            **({"blood_buy": _blood.get(p["horse_number"], {}).get("blood_buy", ""),
+                "blood_fade": _blood.get(p["horse_number"], {}).get("blood_fade", "")}
+               if _blood is not None else {}),
         } for p in sorted_preds], ensure_ascii=False)
 
         with get_db() as conn:

@@ -28,6 +28,8 @@ concurrency:
 jobs:
   collect:
     runs-on: ubuntu-latest
+    env:
+      BOOK_RULES_KEY: ${{ secrets.BOOK_RULES_KEY }}   # #184 血統の得意条件の復号鍵 (無ければ付かないだけ)
     steps:
       - uses: actions/checkout@v4
 

@@ -575,6 +575,13 @@ body {
 .payout-table .pt-amount { color: var(--gold); font-weight: 700; text-align: right; }
 .payout-table .pt-pop { color: var(--text-muted); font-size: 10px; text-align: right; }
 
+/* #184 血統の得意条件 (表示専用、印・買い目には使っていない) */
+.blood-badge { font-size: 9px; font-weight: 700; padding: 1px 5px; border-radius: 4px; margin-left: 6px;
+  line-height: 1.4; background: rgba(167,139,250,0.25); color: #C4B5FD; cursor: help;
+  white-space: nowrap; flex-shrink: 0; }
+.blood-note { margin: 6px 0 2px; padding: 6px 8px; border-radius: 6px; font-size: 11px; line-height: 1.5;
+  background: rgba(167,139,250,0.10); color: var(--text, #E5E7EB); }
+.blood-note-sub { display: block; font-size: 10px; color: var(--text-muted, #94A3B8); }
 /* Category Badges */
 .cat-badges { display: inline-flex; gap: 3px; margin-left: 8px; flex-wrap: wrap; }
 .cat-badge {
@@ -1430,6 +1437,26 @@ function isScratched(h) {
   return !!(h && (h.scratched || (h.odds_win || 0) < 0 || (h.popularity || 0) >= 999));
 }
 
+// #184: 血統の得意条件 (血統書籍の種牡馬別条件を DB で照合したもの)。表示専用。
+// 検証で差が出たのは単勝60倍以上・条件の確度が再現/近似の馬だけ → その馬にだけ出す
+// (60倍未満は対照と区別できず、本文のみの条件は証拠が弱い)。オッズは書き出し時点の値。
+const BLOOD_TIP = '血統書籍の得意条件に合う単勝60倍以上の馬。過去の検証では同じ種牡馬の人気薄より複勝回収率が高かったが、まだ実戦で確かめている段階。複勝の的中は5%前後。印・買い目には使っていない';
+function isBloodAna(h) {
+  return !!(h && !isScratched(h) && (h.blood_buy === 'reproduced' || h.blood_buy === 'approx')
+            && (h.odds_win || 0) >= 60);
+}
+function bloodBadge(h, scr) {
+  if (scr || !isBloodAna(h)) return '';
+  return `<span class="blood-badge" title="${BLOOD_TIP}">🧬血統穴</span>`;
+}
+// 人気薄は「全頭を表示」の中に畳まれがちなので、該当馬はリストの下に名前で出す (タッチ端末は title が読めない)
+function bloodNote(horses) {
+  const xs = (horses || []).filter(isBloodAna);
+  if (!xs.length) return '';
+  return `<div class="blood-note">🧬血統穴: ${xs.map(h => `${numText(h)} ${h.horse_name || ''} (${h.odds_win}倍)`).join('・')}`
+       + `<span class="blood-note-sub">${BLOOD_TIP}</span></div>`;
+}
+
 // #171: 確定したレース (1着がいる) で、着順の無い 999.9倍の馬は取消 (#171 より前の取消馬はこの値で入っている)。
 // export の race_finished と同じ基準。発走前のレースには何もしない。
 function markFinishedScratches(data) {
@@ -1585,6 +1612,7 @@ function renderPredTab(race) {
     html += `<button class="show-all-btn" onclick="toggleRestHorses('${race.race_id}', this)">▼ 全${horses.length}頭を表示</button>`;
   }
   html += '</div>';
+  html += bloodNote(sorted);   // #184
 
   // #144: 「なぜこの印か」— 評価の内訳と市場とのズレ
   // #170: 内訳の「印5頭」は取消を末尾に寄せない印の順で取る (取消の印馬を押し出して ☆/注 で穴埋めしない)
@@ -1815,6 +1843,7 @@ function renderHorseRow(h) {
       <div class="horse-name-row">
         <span class="horse-name">${h.horse_name || '不明'}</span>
         <span class="horse-jockey">${h.jockey_name || ''}</span>
+        ${bloodBadge(h, scr)}
         ${h._catGrades ? `<span class="cat-badges">${h._catGrades.map(g => `<span class="cat-badge rank-${g.grade === '-' ? 'unknown' : g.grade.toLowerCase()}">${g.label}${g.grade}</span>`).join('')}</span>` : ''}
       </div>
       <div class="horse-stats">

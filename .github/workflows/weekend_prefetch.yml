@@ -84,6 +84,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 50
     env:
+      BOOK_RULES_KEY: ${{ secrets.BOOK_RULES_KEY }}   # #184 血統の得意条件の復号鍵 (無ければ付かないだけ)
       # 既定値は config/prediction_flags.yml (flags.py が読む)。ここは明示的な上書き。
       MARKS_ABILITY_W: "0.5"
       MARKS_VALUE_TAIKO: "1"

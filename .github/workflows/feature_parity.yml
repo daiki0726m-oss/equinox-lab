@@ -42,6 +42,34 @@ jobs:
           [ -z "$CODE" ] && CODE=$?
           echo "検査の終了コード: $CODE"
           echo "code=$CODE" >> $GITHUB_OUTPUT
+      # ── #184: 🧬 血統の得意条件。CI で鍵 (Secret) が復号できるかと、本番の判定 (レースごと) が
+      # 検証と同じ組み方の判定と一致するかを毎日見る。鍵が無い/失効しても予想は止まらず🧬が消えるだけなので、
+      # ここで見ないと誰も気づかない (#155)。exit 0=一致 / 1=不一致 / 2=判定できない (鍵なし等)。
+      - name: 🧬 血統の得意条件の照合 (#184)
+        id: blood
+        env:
+          BOOK_RULES_KEY: ${{ secrets.BOOK_RULES_KEY }}
+        run: |
+          set +e
+          set -o pipefail
+          python3 scripts/verify_blood_signal.py | tee /tmp/blood.txt
+          CODE=${PIPESTATUS[0]}
+          echo "照合の終了コード: $CODE"
+          echo "code=$CODE" >> $GITHUB_OUTPUT
+      - name: 🔔 Notify on blood-signal failure
+        if: steps.blood.outputs.code != '0'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          TITLE="🧬 血統の得意条件の照合に失敗しています"
+          EXISTING=$(gh issue list --search "$TITLE in:title" --state open --json number --jq 'length' 2>/dev/null || echo "0")
+          [ "$EXISTING" != "0" ] && exit 0
+          gh issue create --title "$TITLE" \
+            --body "$(printf '%s\n' "scripts/verify_blood_signal.py が終了コード ${{ steps.blood.outputs.code }} で終わりました (#184)。" "" \
+              "2 = 鍵 (Secret BOOK_RULES_KEY) が無い・復号できない → ダッシュボードの🧬が付かなくなっています。" \
+              "1 = 本番の判定と検証の組み方の判定が食い違っています。" "" \
+              "Run: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}" "" \
+              '```' "$(tail -15 /tmp/blood.txt)" '```')" 2>&1 || echo "Issue作成失敗"
       # ── #160: 開催カレンダーを毎日 DB から作り直す ──
       # 曜日ガードは JRA の月曜・祝日・順延開催を取りこぼす (2026-09-21 月/祝 阪神、
       # 2026-09-22 火 中山=台風順延)。posting_watchdog の開催日セーフティネットは
