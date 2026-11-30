@@ -181,6 +181,11 @@ jobs:
           key: keiba-db-${{ github.run_number }}
 
       - name: Deploy to GitHub Pages
+        # 🟰 #185: 着順を集め直す job なので、db_pack は HEAD や展開した版ではなく origin の最新の gz と比べる。
+        # 実行中に別の workflow が古い DB を -X theirs で push して着順を消した時は「違う」→ 押し直す。
+        # origin と同じ中身なら gz を書き換えない (新しい着順・配当が無い夜は 26MB の commit をしない)。
+        env:
+          DB_PACK_COMPARE: origin
         run: |
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"

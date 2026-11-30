@@ -21,6 +21,17 @@ SQLite の版の違いがある限り不可能なので、論理的な中身を�
   2. HEAD の gz (展開の記録が無い job、または変更がたまたま HEAD と一致した時)。
   どちらと同じでも残すのは HEAD の gz: この job が足したものは何も無いので、HEAD の版で正しい。
 
+origin モード (env DB_PACK_COMPARE=origin、#185): 上の 1・2 の代わりに **origin の最新の gz だけ**と
+比べる (この中で `git fetch origin <branch>` してから。branch は GITHUB_REF_NAME、無ければ main)。
+着順を集め直す job (race_day_runner・collect_results) が使う。これらの job の役目は「自分が持っている
+当日の着順・配当を origin に届ける」ことで、他の workflow が古い DB を -X theirs で push して origin の
+着順が消えた時は押し直す必要がある。HEAD (runner では自分が最後に push した版) や展開した版と比べると、
+手元が変わっていないだけで「同じ」になり、消えた着順を押し直さない。origin と同じなら、届けるものは
+何も無い。同じ時に残すのは origin の gz (db_pack.sh が `git checkout origin/<branch> -- keiba.db.gz`):
+HEAD に push できなかった自分の commit が残っていても、この job の commit の木が origin と同じ中身に
+なる (HEAD の gz に戻すと、rebase で古い自分の gz が origin を上書きしうる)。fetch に失敗した時・origin に
+gz が無い時は「判定できない」(= 従来どおり固める)。
+
 比較するもの
   - user_version / application_id
   - テーブル・ビュー・トリガーの定義 (sqlite_master の type / name / tbl_name / sql)
@@ -37,7 +48,8 @@ SQLite の版の違いがある限り不可能なので、論理的な中身を�
 
 終了コード
   0 = 同じ / 1 = 違う / 2 = 判定できない (比べる相手の gz が取れない・展開失敗・時間切れ・例外)
-  db_pack.sh は 0 の時だけ HEAD に戻す。1 と 2 は従来どおり固める (判定の失敗で pack を止めない)。
+  db_pack.sh は 0 の時だけ HEAD (origin モードでは origin) の gz に戻す。1 と 2 は従来どおり固める
+  (判定の失敗で pack を止めない)。
 """
 import gzip
 import io
@@ -112,6 +124,44 @@ def _baselines():
     except Exception:
         pass
     return out
+
+
+def compare_mode():
+    """'origin' (着順を集め直す job、#185) か '' (既定: 展開した版 → HEAD、#183)。"""
+    # db_pack.sh と同じく完全一致 (表記ゆれで比べる相手と残す gz が食い違わないように)
+    return "origin" if os.environ.get("DB_PACK_COMPARE", "") == "origin" else ""
+
+
+def origin_ref():
+    """origin モードで比べる (そして同じなら残す) ref。db_pack.sh も同じ規則で決める。"""
+    branch = os.environ.get("GITHUB_REF_NAME") or "main"
+    return branch, f"origin/{branch}"
+
+
+def _origin_baseline():
+    """origin の最新の gz の (説明, blob id)。取れなければ例外 (= 判定できない)。
+
+    fetch してから読む: race_day_runner の最終 step のように直前に fetch していない呼び出しでも、
+    古い origin と比べて「同じ」と誤って押し直しを止めないため。浅いクローン (CI の checkout) では
+    --depth 1 で取る (深いクローンを浅くしない)。部分クローン (手元の blob:none) で blob が無ければ
+    ネットに取りに行かず例外にする (GIT_ENV の GIT_NO_LAZY_FETCH)。"""
+    branch, ref = origin_ref()
+    shallow = _git("rev-parse", "--is-shallow-repository").stdout.decode().strip() == "true"
+    # refspec を明示する: 単一ブランチのクローン (clone --depth 1 等) では `git fetch origin <branch>` が
+    # origin/<branch> を更新しないことがあり、その時は古い origin と比べてしまう
+    args = (["fetch", "-q", "origin", f"+refs/heads/{branch}:refs/remotes/origin/{branch}"]
+            + (["--depth", "1"] if shallow else []))
+    p = _git(*args, timeout=120)
+    if p.returncode != 0:
+        raise RuntimeError(f"git fetch origin {branch} が失敗 (exit {p.returncode}): "
+                           f"{p.stderr.decode(errors='replace').strip()[:200]}")
+    p = _git("rev-parse", "--verify", "--quiet", f"{ref}:{GZ_PATH}")
+    bid = p.stdout.decode().strip()
+    if p.returncode != 0 or not bid:
+        raise RuntimeError(f"{ref} に {GZ_PATH} が無い")
+    if _git("cat-file", "-e", bid).returncode != 0:
+        raise RuntimeError(f"{ref}:{GZ_PATH} の blob が手元に無い (部分クローン?)")
+    return (f"{ref} の最新版", bid)
 
 
 def _extract(bid, dst):
@@ -221,7 +271,14 @@ def main():
         print(f"⚠️ #183: {DB} が無い → 判定せず従来どおり固める")
         return 2
     t0 = time.monotonic()
-    bases = _baselines()
+    if compare_mode() == "origin":
+        try:
+            bases = [_origin_baseline()]
+        except Exception as e:
+            print(f"⚠️ #185: origin の {GZ_PATH} と比べられない ({e}) → 従来どおり固める")
+            return 2
+    else:
+        bases = _baselines()
     if not bases:
         print(f"⚠️ #183: 比べる相手の {GZ_PATH} が取れない (展開の記録も HEAD の gz も無い) → 従来どおり固める")
         return 2

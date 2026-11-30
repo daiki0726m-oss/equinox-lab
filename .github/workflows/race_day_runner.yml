@@ -59,17 +59,17 @@ jobs:
     permissions:
       contents: write
       actions: write   # ← cron 不発時に auto_post_x.yml を内部 dispatch できるように
-    # 🟰 #183: db_pack.sh の「中身が HEAD と同じなら gz を書き換えない」をこの runner では使わない。
-    # runner の HEAD は自分が最後に push した gz なので、その後に別の workflow が古い DB を -X theirs で
-    # push して当日の着順を消しても、runner の手元は HEAD と同じ = 押し直さなくなる (従来は毎回バイトが
-    # 変わるので DB_PUSH の周ごとに押し直し、結果的に直していた)。最終 step でも、push に失敗したまま
-    # の commit を「変更なし」で流さないように従来どおり固める。いまは collect が完走レースを
-    # INSERT OR REPLACE で保存し直す (rowid と created_at が毎回変わる) ので、どのみち毎周「変更あり」に
-    # なり、この指定で失うものは無い。書き手を直して同一判定が効くようになったら、HEAD でなく
-    # origin の gz と比べる形にしてから外す。
+    # 🟰 #183/#185: db_pack.sh は「中身が origin の最新の gz と同じなら gz を書き換えない」。
+    # HEAD (= runner が最後に push した gz) や展開した版とは比べない: 別の workflow が古い DB を
+    # -X theirs で push して当日の着順を消しても、runner の手元は HEAD と同じ = 押し直さなくなるため
+    # (#183 では DB_PACK_ALWAYS=1 で毎回固め直していた)。origin と比べれば、消された時は「違う」→
+    # 押し直し、origin が runner の手元と同じなら届けるものが無いので 26MB の commit をしない。
+    # 同じ時は origin の gz を残す (push できなかった自分の古い commit の gz で origin を上書きしない)。
+    # #185 で collect の書き手 (races/payouts/workouts) が値の同じ行を書き換えなくなったので、新しい
+    # 着順・配当・オッズが無い周は「同じ」になる。強制的に固め直すなら DB_PACK_ALWAYS=1。
     env:
       BOOK_RULES_KEY: ${{ secrets.BOOK_RULES_KEY }}   # #184 血統の得意条件の復号鍵 (無ければ付かないだけ)
-      DB_PACK_ALWAYS: "1"
+      DB_PACK_COMPARE: origin
     steps:
       # 🕖 #182 (2026-11-28): 朝の予想生成 (auto_post_x の ensure_runner、07時台) に早めに起こされた時は
       # 08:25 JST まで待ってから始める。11/28 は 07:14 の予想生成の後、runner の起動 cron (08:30〜) と
@@ -530,6 +530,10 @@ jobs:
             return 0
           }
 
+          # #185: 最後に push できた HEAD を記録する (最終 step が「push できていない commit が残っているか」を
+          # 見るため。浅いクローンに --depth 1 で fetch すると origin/main..HEAD は正しく数えられない)
+          PUSHED_MARK="/tmp/race_day_runner_pushed_head"
+          git rev-parse HEAD > "$PUSHED_MARK" 2>/dev/null || true
           ITER=0
           while true; do
             JST_HOUR=$(TZ=Asia/Tokyo date +%H)
@@ -629,17 +633,36 @@ jobs:
                 DB_PUSH=1
               fi
             done
+            DB_SAME_ORIGIN=0
             if [ "$DB_PUSH" = "1" ]; then
-              bash scripts/db_pack.sh 2>/dev/null || true
+              # #185: db_pack は origin の最新の gz と中身を比べる (job env DB_PACK_COMPARE=origin)。
+              # 「同じ」と判定した (= origin の DB はこの runner の手元と同じ) かを下で使う
+              PACK_OUT=$(bash scripts/db_pack.sh 2>/dev/null) || true
+              echo "$PACK_OUT"
+              case "$PACK_OUT" in *"中身が同じなので固め直さない"*) DB_SAME_ORIGIN=1 ;; esac
               git add keiba.db.gz 2>/dev/null || true
               echo "💾 keiba.db.gz を add (iter=$ITER, JST=$JST_HM)"
             else
               echo "📉 #153: この iter は DB を push しない (JSON のみ)"
             fi
+            NEED_PUSH=0
             if git diff --cached --quiet; then
               echo "📭 変更なし"
+              # #185: DB が origin と同じなら gz を書き換えないので、DB を押す周でも commit が無いことがある
+              # (#183 以前は毎回バイトが変わって必ず commit していた)。前の周で push に失敗した commit が
+              # 残っていれば、新しい commit が無くても押す。残っていなければ origin の DB は手元と同じ
+              # (db_pack が fetch して比べた) なので、軽い周の post_predict の判定 (#173) では push したのと同じ扱い
+              if [ "$(git rev-parse HEAD 2>/dev/null)" != "$(cat "$PUSHED_MARK" 2>/dev/null)" ]; then
+                echo "📤 push できていない commit が残っている → push する"
+                NEED_PUSH=1
+              elif [ "$DB_SAME_ORIGIN" = "1" ]; then
+                LAST_DB_PUSH_AT=$(date +%s)
+              fi
             else
               git commit -m "🏇 Race day runner iter=$ITER ($(TZ=Asia/Tokyo date '+%H:%M') JST)"
+              NEED_PUSH=1
+            fi
+            if [ "$NEED_PUSH" = "1" ]; then
               for i in 1 2 3; do
                 # binary 衝突は --theirs (= 自分の最新 DB) を採用 (seed_historical と同パターン)
                 # #169: ただし theirs で捨てた側の予測/seal は push 前に取り込み直す
@@ -647,6 +670,7 @@ jobs:
                    remerge_if_origin_moved && \
                    git push origin "HEAD:${GITHUB_REF_NAME:-main}"; then
                   echo "🚀 deployed (try $i)"
+                  git rev-parse HEAD > "$PUSHED_MARK" 2>/dev/null || true
                   # #173: 軽い周で post_predict を出してよいかの判定に使う (origin の DB の新しさ)
                   if [ "$DB_PUSH" = "1" ]; then LAST_DB_PUSH_AT=$(date +%s); fi
                   break
@@ -703,10 +727,21 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           bash scripts/db_pack.sh || true
           git add keiba.db.gz 2>/dev/null || true
-          if git diff --cached --quiet; then
-            echo "📭 keiba.db 変更なし"
+          # #185: db_pack は origin と中身が同じなら gz を書き換えない。その時でも、ループの最後の周で
+          # push に3回失敗した commit (JSON・DB) が手元に残っていれば押す (#183 以前は毎回 gz のバイトが
+          # 変わってここで必ず commit・push していたので、残った commit も結果的に押されていた)。
+          # 判定はループが記録した「最後に push できた HEAD」(記録が無ければ残っているとみなす)
+          UNPUSHED=1
+          if [ -s /tmp/race_day_runner_pushed_head ] \
+             && [ "$(git rev-parse HEAD)" = "$(cat /tmp/race_day_runner_pushed_head)" ]; then UNPUSHED=0; fi
+          if git diff --cached --quiet && [ "$UNPUSHED" = "0" ]; then
+            echo "📭 keiba.db 変更なし (origin と同じ中身)"
           else
-            git commit -m "📊 Race day data: $(TZ=Asia/Tokyo date '+%Y-%m-%d')"
+            if git diff --cached --quiet; then
+              echo "📤 push できていない commit が残っている → push する"
+            else
+              git commit -m "📊 Race day data: $(TZ=Asia/Tokyo date '+%Y-%m-%d')"
+            fi
             for i in 1 2 3; do
               git pull --rebase --autostash -X theirs origin "${GITHUB_REF_NAME:-main}" || true
               if git push origin "HEAD:${GITHUB_REF_NAME:-main}"; then echo "🚀 DB committed (try $i)"; break; fi

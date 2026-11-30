@@ -18,13 +18,19 @@ set -e
 #   この判定は下の取り込み (#84/#169) より前に行う: 何も変えていない run は push しないので、
 #   origin の新しい行を取り込む必要が無い (取り込むと「変更あり」になり、まさに古い DB を push する)。
 #   判定できない時 (HEAD に gz が無い・展開失敗・時間切れ・例外) は従来どおり固める。
-#   DB_PACK_ALWAYS=1 で判定を飛ばして従来どおり固める (race_day_runner はこれを使う。理由は同 workflow の env)。
+#   DB_PACK_ALWAYS=1 で判定を飛ばして従来どおり固める。
+#   DB_PACK_COMPARE=origin (#185、race_day_runner・collect_results) は HEAD や展開した版ではなく origin の
+#   最新の gz と比べ、同じなら origin の gz を残す (他の workflow に消された着順を押し直す役を失わないため。
+#   理由は db_same_as_head.py の冒頭)。比べる ref は db_same_as_head.origin_ref と同じ規則。
+_RESTORE_REF="HEAD"
+if [ "${DB_PACK_COMPARE:-}" = "origin" ]; then _RESTORE_REF="origin/${GITHUB_REF_NAME:-main}"; fi
 if [ "${DB_PACK_ALWAYS:-}" != "1" ] && python3 scripts/db_same_as_head.py; then
-  if git checkout HEAD -- keiba.db.gz 2>/dev/null; then
-    echo "📦 keiba.db.gz は HEAD のまま (中身が同じなので固め直さない, #183)"
+  if git checkout "$_RESTORE_REF" -- keiba.db.gz 2>/dev/null; then
+    # ↓ race_day_runner はこの「中身が同じなので固め直さない」の文言で「origin と同じ」を判定している (#185)
+    echo "📦 keiba.db.gz は ${_RESTORE_REF} のまま (中身が同じなので固め直さない, #183/#185)"
     exit 0
   fi
-  echo "⚠️ #183: HEAD の keiba.db.gz に戻せなかった → 従来どおり固める"
+  echo "⚠️ #183: ${_RESTORE_REF} の keiba.db.gz に戻せなかった → 従来どおり固める"
 fi
 
 # 🛡 #84: commit 直前に origin/main の「未来レース」を local に退避マージ。

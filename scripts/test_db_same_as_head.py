@@ -210,6 +210,89 @@ def main():
               staged and "この job が展開した版と同じ" not in r.stdout
               and open(os.path.join(r4, "keiba.db.gz"), "rb").read() != head_bytes(r4))
         sh("git reset -q keiba.db.gz && git checkout -q HEAD -- keiba.db.gz", r4)
+
+        print("■ origin モード (DB_PACK_COMPARE=origin、#185: race_day_runner・collect_results)")
+        # 本番の CI と同じく origin (bare) から浅くクローンした job を作る
+        src = make_repo(td, name="repo_origin_src")
+        bare = os.path.join(td, "origin.git")
+        sh(f"git clone -q --bare {src} {bare}", td)
+
+        def clone(name):
+            d = os.path.join(td, name)
+            sh(f"git clone -q --depth 1 file://{bare} {d} && git -C {d} config user.email t@t "
+               f"&& git -C {d} config user.name t", td)
+            sh("bash scripts/db_unpack.sh", d)
+            return d
+
+        def push_change(sql, name):
+            """別の workflow: 最新を展開 → sql → 固めて push。"""
+            d = clone(name)
+            c = sqlite3.connect(os.path.join(d, "keiba.db"))
+            c.executescript(sql)
+            c.commit()
+            c.close()
+            sh("bash scripts/db_pack.sh && git add keiba.db.gz && git commit -q -m other && git push -q origin HEAD:main", d)
+
+        def origin_blob(d):
+            return sh("git rev-parse origin/main:keiba.db.gz", d).stdout.strip()
+
+        ORG = {"DB_PACK_COMPARE": "origin"}
+        job = clone("job_runner")
+        r = sh("bash scripts/db_pack.sh", job, env=ORG)
+        quiet = sh("git add keiba.db.gz && git diff --cached --quiet", job, ok=False).returncode == 0
+        check("手元が origin と同じ → origin の gz を残す (commit しない)",
+              quiet and "origin/main の最新版と同じ" in r.stdout and "origin/main のまま" in r.stdout)
+        # 他の workflow が古い DB を -X theirs で push して着順を消した (#70) — job の手元は HEAD と同じ
+        push_change("UPDATE results SET odds = NULL WHERE race_id = 'R005';", "other_wipe")
+        r_head = sh("bash scripts/db_pack.sh", job)          # 既定 (#183): HEAD / 展開した版と比べる
+        quiet_head = sh("git add keiba.db.gz && git diff --cached --quiet", job, ok=False).returncode == 0
+        check("(対照) 既定の比較では手元が HEAD と同じなので押し直さない = 消された着順が戻らない",
+              quiet_head and "HEAD のまま" in r_head.stdout)
+        r = sh("bash scripts/db_pack.sh", job, env=ORG)
+        staged = sh("git add keiba.db.gz && git diff --cached --quiet", job, ok=False).returncode != 0
+        check("origin モードでは origin が手元と違う → 固めて押し直す", staged and "変更あり" in r.stdout)
+        sh("git commit -q -m job && git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main", job)
+        chk = clone("check_after")
+        n_null = sqlite3.connect(os.path.join(chk, "keiba.db")).execute(
+            "SELECT count(*) FROM results WHERE race_id = 'R005' AND odds IS NULL").fetchone()[0]
+        check("押し直した後の origin では消された着順が戻っている", n_null == 0)
+        # push できなかった自分の commit (手元とは違う古い gz) が HEAD に残っていて、手元 = origin の時
+        job2 = clone("job_unpushed")
+        c = sqlite3.connect(os.path.join(job2, "keiba.db"))
+        c.execute("UPDATE races SET weather = 'stale' WHERE race_id = 'R010'")
+        c.commit()
+        c.close()
+        sh("bash scripts/db_pack.sh && git add keiba.db.gz && git commit -q -m unpushed", job2, env=ORG)
+        push_change("UPDATE races SET weather = 'stale' WHERE race_id = 'R010'; "
+                    "UPDATE races SET weather = 'new' WHERE race_id = 'R011';", "other_ahead")
+        c = sqlite3.connect(os.path.join(job2, "keiba.db"))
+        c.execute("UPDATE races SET weather = 'new' WHERE race_id = 'R011'")   # 手元 = origin になる
+        c.commit()
+        c.close()
+        r = sh("bash scripts/db_pack.sh", job2, env=ORG)
+        cur_blob = sh("git hash-object keiba.db.gz", job2).stdout.strip()
+        staged = sh("git add keiba.db.gz && git diff --cached --quiet", job2, ok=False).returncode != 0
+        check("HEAD に古い自分の gz が残っていても、同じなら origin の gz を置く (commit の木 = origin の中身)",
+              cur_blob == origin_blob(job2) and staged and "origin/main のまま" in r.stdout)
+        sh("git commit -q -m job2 && git pull -q --rebase -X theirs origin main && git push -q origin HEAD:main", job2)
+        chk2 = clone("check_after2")
+        w = dict(sqlite3.connect(os.path.join(chk2, "keiba.db")).execute(
+            "SELECT race_id, weather FROM races WHERE race_id IN ('R010','R011')").fetchall())
+        check("rebase で push できなかった古い gz が origin を上書きしない", w == {"R010": "stale", "R011": "new"})
+        # origin に届かない (fetch 失敗) → 判定できない → 従来どおり固める
+        job3 = clone("job_nofetch")
+        sh("git remote set-url origin file:///nonexistent/origin.git", job3)
+        r = sh("bash scripts/db_pack.sh", job3, env=ORG, ok=False)
+        staged = sh("git add keiba.db.gz && git diff --cached --quiet", job3, ok=False).returncode != 0
+        check("origin に fetch できなければ「判定できない」→ 固める (exit 0)",
+              r.returncode == 0 and staged and "origin の keiba.db.gz と比べられない" in r.stdout)
+        # GITHUB_REF_NAME の branch と比べ、その branch の gz を残す (db_pack.sh と db_same_as_head.py で同じ規則)
+        sh("git checkout -q -b feat && git push -q origin feat", job)
+        push_change("UPDATE results SET odds = 7.7 WHERE id = 3;", "other_main")   # main だけ進める
+        r = sh("bash scripts/db_pack.sh", job, env=dict(ORG, GITHUB_REF_NAME="feat"))
+        quiet = sh("git add keiba.db.gz && git diff --cached --quiet", job, ok=False).returncode == 0
+        check("GITHUB_REF_NAME=feat なら origin/feat と比べて残す (main が進んでいても関係ない)",
+              quiet and "origin/feat のまま" in r.stdout)
     finally:
         shutil.rmtree(td, ignore_errors=True)
     print()
