@@ -16,7 +16,7 @@ from datetime import datetime, timedelta
 
 sys.path.insert(0, os.path.dirname(__file__))
 
-from database import init_db, get_db
+from database import init_db, get_db, upsert_if_changed
 from scraper import NetkeibaScraper
 from ml.model import KeibaModel
 from ml.features import FeatureBuilder
@@ -178,20 +178,18 @@ def get_race_predictions(date_str, model, strategy):
                 if not shutuba or not shutuba.get("entries"):
                     continue
                 with get_db() as conn:
-                    conn.execute("""
-                        INSERT OR REPLACE INTO races
-                        (race_id, race_date, venue, race_number, race_name, grade,
-                         distance, surface, direction, weather, track_condition, horse_count)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """, (
-                        race_id, shutuba.get("race_date", ""),
-                        shutuba.get("venue", ""), shutuba.get("race_number", 0),
-                        shutuba.get("race_name", ""), shutuba.get("grade", ""),
-                        shutuba.get("distance", 0), shutuba.get("surface", ""),
-                        shutuba.get("direction", ""), shutuba.get("weather", ""),
-                        shutuba.get("track_condition", ""),
-                        len(shutuba.get("entries", []))
-                    ))
+                    # #185: 旧 INSERT OR REPLACE と同じ値 (start_time は REPLACE と同じく NULL) を
+                    # 書くが、行は消さない (値が全部同じなら書き換えない)
+                    upsert_if_changed(conn, "races", ("race_id",), {
+                        "race_id": race_id, "race_date": shutuba.get("race_date", ""),
+                        "venue": shutuba.get("venue", ""), "race_number": shutuba.get("race_number", 0),
+                        "race_name": shutuba.get("race_name", ""), "grade": shutuba.get("grade", ""),
+                        "distance": shutuba.get("distance", 0), "surface": shutuba.get("surface", ""),
+                        "direction": shutuba.get("direction", ""), "weather": shutuba.get("weather", ""),
+                        "track_condition": shutuba.get("track_condition", ""),
+                        "horse_count": len(shutuba.get("entries", [])),
+                        "start_time": None,
+                    })
                     for e in shutuba.get("entries", []):
                         if e.get("horse_id"):
                             # 生年は horse_id 先頭4桁。既存行は NULL の時だけ埋める (他の列は従来どおり触らない)
@@ -212,19 +210,20 @@ def get_race_predictions(date_str, model, strategy):
                                 INSERT OR IGNORE INTO trainers (trainer_id, trainer_name)
                                 VALUES (?, ?)
                             """, (e["trainer_id"], e.get("trainer_name", "")))
-                        conn.execute("""
-                            INSERT OR REPLACE INTO results
-                            (race_id, horse_id, jockey_id, trainer_id,
-                             post_position, horse_number, odds, popularity,
-                             finish_position, finish_time, finish_time_seconds,
-                             margin, last_3f, passing_order, weight, weight_change, impost)
-                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                        """, (
-                            race_id, e.get("horse_id", ""),
-                            e.get("jockey_id", ""), e.get("trainer_id", ""),
-                            e.get("post_position", 0), e.get("horse_number", 0),
-                            0, 0, 0, "", 0, "", 0, "", 0, 0, e.get("impost", 0)
-                        ))
+                        # #185: 旧 INSERT OR REPLACE と同じ値 (既定値に戻していた
+                        # corner_positions・finish_status も明示) を書くが、行は消さない
+                        upsert_if_changed(conn, "results", ("race_id", "horse_number"), {
+                            "race_id": race_id, "horse_id": e.get("horse_id", ""),
+                            "jockey_id": e.get("jockey_id", ""), "trainer_id": e.get("trainer_id", ""),
+                            "post_position": e.get("post_position", 0),
+                            "horse_number": e.get("horse_number", 0),
+                            "odds": 0, "popularity": 0,
+                            "finish_position": 0, "finish_time": "", "finish_time_seconds": 0,
+                            "margin": "", "last_3f": 0, "passing_order": "",
+                            "weight": 0, "weight_change": 0,
+                            "impost": e.get("impost", 0),
+                            "corner_positions": None, "finish_status": "",
+                        })
 
                 with get_db() as conn:
                     race = conn.execute(

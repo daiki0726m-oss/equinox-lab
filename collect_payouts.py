@@ -5,7 +5,7 @@
 import sys
 sys.path.insert(0, '.')
 from scraper import NetkeibaScraper
-from database import get_db, init_db
+from database import get_db, init_db, upsert_if_changed
 
 init_db()
 scraper = NetkeibaScraper()
@@ -31,15 +31,12 @@ for i, race_id in enumerate(race_ids):
     if race_data and race_data.get("payouts"):
         with get_db() as conn:
             for p in race_data["payouts"]:
-                conn.execute("""
-                    INSERT OR REPLACE INTO payouts
-                    (race_id, bet_type, combination, payout_amount, popularity)
-                    VALUES (?, ?, ?, ?, ?)
-                """, (
-                    race_id, p["bet_type"],
-                    p["combination"], p["payout_amount"],
-                    p.get("popularity", 0)
-                ))
+                # #185: 値が同じなら書き換えない (id・created_at を残す)
+                upsert_if_changed(conn, "payouts", ("race_id", "bet_type", "combination"), {
+                    "race_id": race_id, "bet_type": p["bet_type"],
+                    "combination": p["combination"], "payout_amount": p["payout_amount"],
+                    "popularity": p.get("popularity", 0),
+                })
         print(f"    💰 {len(race_data['payouts'])}件の配当保存")
     else:
         print(f"    ⚠️ 配当なし")

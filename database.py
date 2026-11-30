@@ -33,6 +33,73 @@ def get_db(db_path=None):
         conn.close()
 
 
+def _qi(name):
+    return '"' + str(name).replace('"', '""') + '"'
+
+
+
+# #185: predict が予測を作り直した時の最初の保存 (この後で信頼度・買い目を UPDATE で書き足す)。
+# 旧 `INSERT OR REPLACE` と同じ値 — 渡さない列は既定値に戻す: conf_reason・bet_reason・posted_at・
+# posted_marks_json は NULL — を書くが、行を消さないので rowid は前の版のまま。created_at は従来どおり
+# 作り直すたびに今の時刻 (#173 final_rebuild_done・db_merge_predictions の「新しい方を採用」・
+# sync_cache_race_ids の同日判定が「作り直した」証拠として読むので、中身が同じでも変える)。
+# rowid を保つのは、別の workflow が作り直した版を race_day_runner が取り込んだ時 (行をその場で更新)
+# に origin と rowid まで一致させ、db_pack の比較 (#183/#185) が「同じ」になるようにするため。
+# 列を足すマイグレーションをしたら、ここ (REPLACE なら既定値に戻っていた列) も見直すこと
+# (scripts/test_upsert_if_changed.py が表の列の一覧を検査する)。
+PRED_CACHE_PLACEHOLDER_SQL = """
+    INSERT INTO predictions_cache
+        (race_id, predictions_json, all_bets_json, confidence, should_bet, created_at)
+    VALUES (?, ?, '{}', 'C', 0, datetime('now'))
+    ON CONFLICT(race_id) DO UPDATE SET
+        predictions_json = excluded.predictions_json, all_bets_json = excluded.all_bets_json,
+        confidence = excluded.confidence, should_bet = excluded.should_bet,
+        created_at = excluded.created_at,
+        conf_reason = NULL, bet_reason = NULL, posted_at = NULL, posted_marks_json = NULL
+"""
+PRED_CACHE_COLUMNS = ("race_id", "predictions_json", "all_bets_json", "confidence", "conf_reason",
+                      "should_bet", "bet_reason", "created_at", "posted_at", "posted_marks_json")
+
+def upsert_if_changed(conn, table, key_cols, row):
+    """#185: 1行を保存する。`INSERT OR REPLACE` と同じ値を書くが、既存の行は消さない。
+
+    INSERT OR REPLACE は既存の行を消して入れ直すので、値が全部同じでも rowid (INTEGER PRIMARY KEY の
+    id を含む) と created_at (DEFAULT CURRENT_TIMESTAMP) が毎回変わる。開催日の収集は完走レースを
+    毎周取り直すので、races・payouts が毎周「変わった」ことになり、db_pack の「中身が同じなら gz を
+    書き換えない」判定 (#183 scripts/db_same_as_head.py) が収集系の workflow で一度も効かなかった
+    (新しい情報が無い周でも 26MB の gz を commit していた)。ここでは
+      - 既存の行が無ければ INSERT する (row に無い列は既定値 = REPLACE と同じ)
+      - 既存の行があれば、row に与えた列だけを新しい値にする (rowid・id・created_at は残す)
+      - 与えた列の値が全部同じなら行は書き換えない (DO UPDATE の WHERE が偽)。ただし AUTOINCREMENT の
+        表 (payouts・workouts・results) では採番位置 (sqlite_sequence) が REPLACE と同じく進むことがある。
+        行の中身ではないので db_same_as_head は比べない
+    REPLACE と違うのは「row に無い列を既定値に戻さない」点だけ。既定値に戻したい列があれば row に
+    明示する。値の比較は IS (NULL 同士も同じ)。excluded の値は列の型親和性で変換済みなので、
+    '11' と 11 のような渡し方の違いでは書き換えない。key_cols は UNIQUE / PRIMARY KEY と完全に
+    一致する列の組 (ON CONFLICT の対象)。
+
+    戻り値: 書いた行数 (INSERT / UPDATE なら 1、同じで何もしなければ 0)。
+    """
+    cols = list(row)
+    keys = list(key_cols)
+    missing = [k for k in keys if k not in row]
+    if missing:
+        raise ValueError(f"upsert_if_changed({table}): キー列 {missing} が row に無い")
+    upd = [c for c in cols if c not in keys]
+    t = _qi(table)
+    sql = (f"INSERT INTO {t} ({', '.join(_qi(c) for c in cols)}) "
+           f"VALUES ({', '.join('?' for _ in cols)}) "
+           f"ON CONFLICT({', '.join(_qi(k) for k in keys)}) ")
+    if upd:
+        sql += ("DO UPDATE SET " + ", ".join(f"{_qi(c)} = excluded.{_qi(c)}" for c in upd)
+                + " WHERE " + " OR ".join(f"{t}.{_qi(c)} IS NOT excluded.{_qi(c)}" for c in upd))
+    else:
+        sql += "DO NOTHING"
+    before = conn.total_changes
+    conn.execute(sql, [row[c] for c in cols])
+    return conn.total_changes - before
+
+
 def init_db(db_path=None):
     """データベースの初期化（テーブル作成）"""
     with get_db(db_path) as conn:

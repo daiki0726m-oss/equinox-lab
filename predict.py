@@ -13,7 +13,7 @@ from datetime import datetime, timezone, timedelta
 sys.path.insert(0, os.path.dirname(__file__))
 
 import flags   # #150: 予測フラグの単一情報源 (env > config/prediction_flags.yml)
-from database import init_db, get_db
+from database import init_db, get_db, upsert_if_changed
 from scraper import NetkeibaScraper
 from ml.model import KeibaModel
 from ml.features import FeatureBuilder
@@ -424,23 +424,21 @@ def cmd_collect(args):
                     from race_meta import keep_existing_race_meta
                     shutuba = keep_existing_race_meta(rid, shutuba)
                     with get_db() as conn:
-                        conn.execute("""
-                            INSERT OR REPLACE INTO races
-                            (race_id, race_date, venue, race_number, race_name, grade,
-                             distance, surface, direction, weather, track_condition, horse_count, start_time)
-                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                        """, (
+                        # #185: 値が全部同じなら書き換えない (旧 INSERT OR REPLACE は rowid と
+                        # created_at を毎回振り直し、DB が「変わった」ことになっていた)
+                        upsert_if_changed(conn, "races", ("race_id",), {
+                            "race_id": rid,
                             # #106: shutuba の日付パース失敗時に race_date="" で既存の正しい行を
                             # 上書きし、export が「レースなし」で静かに全滅する事故 (7/11実発生)。
-                            rid, shutuba.get("race_date") or f"{args.date[:4]}-{args.date[4:6]}-{args.date[6:8]}",
-                            shutuba.get("venue", ""), shutuba.get("race_number", 0),
-                            shutuba.get("race_name", ""), shutuba.get("grade", ""),
-                            shutuba.get("distance", 0), shutuba.get("surface", ""),
-                            shutuba.get("direction", ""), shutuba.get("weather", ""),
-                            shutuba.get("track_condition", ""),
-                            len(shutuba.get("entries", [])),
-                            shutuba.get("start_time", "")
-                        ))
+                            "race_date": shutuba.get("race_date") or f"{args.date[:4]}-{args.date[4:6]}-{args.date[6:8]}",
+                            "venue": shutuba.get("venue", ""), "race_number": shutuba.get("race_number", 0),
+                            "race_name": shutuba.get("race_name", ""), "grade": shutuba.get("grade", ""),
+                            "distance": shutuba.get("distance", 0), "surface": shutuba.get("surface", ""),
+                            "direction": shutuba.get("direction", ""), "weather": shutuba.get("weather", ""),
+                            "track_condition": shutuba.get("track_condition", ""),
+                            "horse_count": len(shutuba.get("entries", [])),
+                            "start_time": shutuba.get("start_time", ""),
+                        })
                         for e in shutuba.get("entries", []):
                             if e.get("horse_id"):
                                 # 生年は horse_id 先頭4桁。既存行は NULL の時だけ埋める (他の列は従来どおり触らない)
@@ -753,21 +751,17 @@ def cmd_predict(args):
             if shutuba and shutuba.get("entries"):
                 # レース情報をDBに保存
                 with get_db() as conn:
-                    conn.execute("""
-                        INSERT OR REPLACE INTO races
-                        (race_id, race_date, venue, race_number, race_name, grade,
-                         distance, surface, direction, weather, track_condition, horse_count, start_time)
-                        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                    """, (
-                        race_id, shutuba.get("race_date", ""),
-                        shutuba.get("venue", ""), shutuba.get("race_number", 0),
-                        shutuba.get("race_name", ""), shutuba.get("grade", ""),
-                        shutuba.get("distance", 0), shutuba.get("surface", ""),
-                        shutuba.get("direction", ""), shutuba.get("weather", ""),
-                        shutuba.get("track_condition", ""),
-                        len(shutuba.get("entries", [])),
-                        shutuba.get("start_time", "")
-                    ))
+                    # #185: 値が全部同じなら書き換えない (旧 INSERT OR REPLACE と同じ値)
+                    upsert_if_changed(conn, "races", ("race_id",), {
+                        "race_id": race_id, "race_date": shutuba.get("race_date", ""),
+                        "venue": shutuba.get("venue", ""), "race_number": shutuba.get("race_number", 0),
+                        "race_name": shutuba.get("race_name", ""), "grade": shutuba.get("grade", ""),
+                        "distance": shutuba.get("distance", 0), "surface": shutuba.get("surface", ""),
+                        "direction": shutuba.get("direction", ""), "weather": shutuba.get("weather", ""),
+                        "track_condition": shutuba.get("track_condition", ""),
+                        "horse_count": len(shutuba.get("entries", [])),
+                        "start_time": shutuba.get("start_time", ""),
+                    })
 
                     # 各馬のエントリーをresultsテーブルに保存（finish_position=0で未確定）
                     entries = shutuba.get("entries", [])
@@ -815,22 +809,21 @@ def cmd_predict(args):
                                 VALUES (?, ?)
                             """, (e["trainer_id"], e.get("trainer_name", "")))
 
-                        conn.execute("""
-                            INSERT OR REPLACE INTO results
-                            (race_id, horse_id, jockey_id, trainer_id,
-                             post_position, horse_number, odds, popularity,
-                             finish_position, finish_time, finish_time_seconds,
-                             margin, last_3f, passing_order, weight, weight_change, impost)
-                            VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                        """, (
-                            race_id, e.get("horse_id", ""),
-                            e.get("jockey_id", ""), e.get("trainer_id", ""),
-                            e.get("post_position", 0), e.get("horse_number", 0),
+                        # #185: 旧 INSERT OR REPLACE と同じ値 (REPLACE が既定値に戻していた
+                        # corner_positions・finish_status も明示) を書くが、行は消さない
+                        upsert_if_changed(conn, "results", ("race_id", "horse_number"), {
+                            "race_id": race_id, "horse_id": e.get("horse_id", ""),
+                            "jockey_id": e.get("jockey_id", ""), "trainer_id": e.get("trainer_id", ""),
+                            "post_position": e.get("post_position", 0),
+                            "horse_number": e.get("horse_number", 0),
                             # #171: 出馬表の取消行は scraper が目印 (999.9倍・人気9999) を入れている
-                            e.get("odds", 0) or 0, e.get("popularity", 0) or 0,
-                            0, "", 0, "", 0, "", 0, 0,
-                            e.get("impost", 0)
-                        ))
+                            "odds": e.get("odds", 0) or 0, "popularity": e.get("popularity", 0) or 0,
+                            "finish_position": 0, "finish_time": "", "finish_time_seconds": 0,
+                            "margin": "", "last_3f": 0, "passing_order": "",
+                            "weight": 0, "weight_change": 0,
+                            "impost": e.get("impost", 0),
+                            "corner_positions": None, "finish_status": "",
+                        })
 
                 # 保存後に再取得
                 with get_db() as conn:
@@ -1697,11 +1690,9 @@ def cmd_predict(args):
         } for p in sorted_preds], ensure_ascii=False)
 
         with get_db() as conn:
-            conn.execute("""
-                INSERT OR REPLACE INTO predictions_cache
-                (race_id, predictions_json, all_bets_json, confidence, should_bet, created_at)
-                VALUES (?, ?, '{}', 'C', 0, datetime('now'))
-            """, (race_id, cache_json))
+            # #185: 旧 INSERT OR REPLACE と同じ値 (created_at も作り直すたびに今の時刻) だが rowid を保つ
+            from database import PRED_CACHE_PLACEHOLDER_SQL
+            conn.execute(PRED_CACHE_PLACEHOLDER_SQL, (race_id, cache_json))
 
         # 信頼度: confidence.py(v2 6軸合成、単一のSource of Truth)に委譲
         # v13 (2026-05-26): confidence を bet 判定の前に確定 (旧 path は confidence 知らずに

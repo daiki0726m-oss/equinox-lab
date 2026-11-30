@@ -8,7 +8,7 @@ import time
 import requests
 from bs4 import BeautifulSoup
 import pandas as pd
-from database import get_db, init_db, birth_year_from_horse_id, BIRTH_YEAR_FILL_SQL
+from database import get_db, init_db, birth_year_from_horse_id, BIRTH_YEAR_FILL_SQL, upsert_if_changed
 
 
 # 追い切り評価 (netkeiba oikiri.html の「評価」列) の取り得る値。
@@ -916,15 +916,15 @@ class NetkeibaScraper:
         with get_db() as conn:
             for w in workouts:
                 try:
-                    conn.execute("""
-                        INSERT OR REPLACE INTO workouts
-                        (race_id, horse_id, horse_number, evaluation_grade, evaluation_text, comment)
-                        VALUES (?, ?, ?, ?, ?, ?)
-                    """, (
-                        w["race_id"], w["horse_id"], w["horse_number"],
-                        w.get("evaluation_grade"), w.get("evaluation_text"),
-                        w.get("comment"),
-                    ))
+                    # #185: 値が同じなら書き換えない (旧 INSERT OR REPLACE は毎回 id と created_at を
+                    # 振り直し、追い切りを取り直しただけの run で DB が「変わった」ことになっていた)
+                    upsert_if_changed(conn, "workouts", ("race_id", "horse_id"), {
+                        "race_id": w["race_id"], "horse_id": w["horse_id"],
+                        "horse_number": w["horse_number"],
+                        "evaluation_grade": w.get("evaluation_grade"),
+                        "evaluation_text": w.get("evaluation_text"),
+                        "comment": w.get("comment"),
+                    })
                     n += 1
                 except Exception:
                     continue
@@ -1072,7 +1072,7 @@ class NetkeibaScraper:
 
         with get_db() as conn:
             # レース情報保存
-            # #169: 下の INSERT OR REPLACE は空の天候・馬場で既存の正しい値を消す
+            # #169: 下の races の保存 (旧 INSERT OR REPLACE) は空の天候・馬場で既存の正しい値を消す
             # (10/26 の取り直しで、当日正しく取れていた 10/24・10/25 の稍36・不16 が空になった)。
             # 新しく取れた値が空なら既存の値を引き継ぐ。天候・馬場以外の列の挙動は変えない。
             # (関数冒頭でなくここに置くのは、同じ関数の冒頭に入る E 班の日付ガードと別の位置にして
@@ -1080,21 +1080,19 @@ class NetkeibaScraper:
             #  コピーを作るので、どちらが先でも保存される値は同じ)
             from race_meta import keep_existing_race_meta
             race_data = keep_existing_race_meta(race_data.get("race_id"), race_data, conn=conn)
-            conn.execute("""
-                INSERT OR REPLACE INTO races
-                (race_id, race_date, venue, race_number, race_name, grade,
-                 distance, surface, direction, weather, track_condition, horse_count, start_time)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-            """, (
-                race_data["race_id"], race_data.get("race_date", ""),
-                race_data.get("venue", ""), race_data.get("race_number", 0),
-                race_data.get("race_name", ""), race_data.get("grade", ""),
-                race_data.get("distance", 0), race_data.get("surface", ""),
-                race_data.get("direction", ""), race_data.get("weather", ""),
-                race_data.get("track_condition", ""),
-                len(race_data.get("results", []) or race_data.get("entries", [])),
-                race_data.get("start_time", "")
-            ))
+            # #185: 旧 INSERT OR REPLACE と同じ値を書くが、値が全部同じなら書き換えない
+            # (REPLACE は行を消して入れ直すので rowid と created_at が毎回変わり、完走レースを
+            #  取り直すだけの周でも DB が「変わった」ことになって 26MB の gz を commit していた)
+            upsert_if_changed(conn, "races", ("race_id",), {
+                "race_id": race_data["race_id"], "race_date": race_data.get("race_date", ""),
+                "venue": race_data.get("venue", ""), "race_number": race_data.get("race_number", 0),
+                "race_name": race_data.get("race_name", ""), "grade": race_data.get("grade", ""),
+                "distance": race_data.get("distance", 0), "surface": race_data.get("surface", ""),
+                "direction": race_data.get("direction", ""), "weather": race_data.get("weather", ""),
+                "track_condition": race_data.get("track_condition", ""),
+                "horse_count": len(race_data.get("results", []) or race_data.get("entries", [])),
+                "start_time": race_data.get("start_time", ""),
+            })
 
             # 各馬の結果保存
             # 互換: scrape_race は "results" キー、scrape_shutuba は "entries" キー
@@ -1230,17 +1228,13 @@ class NetkeibaScraper:
                             "AND popularity >= 999",
                             (race_data["race_id"], r["horse_number"]))
 
-            # 配当保存
+            # 配当保存 (#185: 値が同じなら書き換えない = id と created_at を振り直さない)
             for p in race_data.get("payouts", []):
-                conn.execute("""
-                    INSERT OR REPLACE INTO payouts
-                    (race_id, bet_type, combination, payout_amount, popularity)
-                    VALUES (?, ?, ?, ?, ?)
-                """, (
-                    race_data["race_id"], p["bet_type"],
-                    p["combination"], p["payout_amount"],
-                    p.get("popularity", 0)
-                ))
+                upsert_if_changed(conn, "payouts", ("race_id", "bet_type", "combination"), {
+                    "race_id": race_data["race_id"], "bet_type": p["bet_type"],
+                    "combination": p["combination"], "payout_amount": p["payout_amount"],
+                    "popularity": p.get("popularity", 0),
+                })
 
         # #161: 出馬表の保存は entries キー (#14 で両キー対応済み)。results だけ数えていたため
         # refresh_entries が実際には保存しているのに毎回「0頭」と表示していた。

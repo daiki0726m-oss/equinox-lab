@@ -13,7 +13,7 @@ from datetime import datetime, timedelta, timezone
 sys.path.insert(0, os.path.dirname(__file__))
 
 from flask import Flask, render_template, request, jsonify
-from database import init_db, get_db
+from database import init_db, get_db, upsert_if_changed
 
 app = Flask(__name__)
 app.config["SECRET_KEY"] = "keiba-prediction-2025"
@@ -142,14 +142,13 @@ def _bg_result_fetcher():
                                     if data.get("payouts"):
                                         with get_db() as conn:
                                             for p in data["payouts"]:
-                                                conn.execute("""
-                                                    INSERT OR REPLACE INTO payouts
-                                                    (race_id, bet_type, combination, payout_amount, popularity)
-                                                    VALUES (?, ?, ?, ?, ?)
-                                                """, (
-                                                    rid, p["bet_type"], p["combination"],
-                                                    p["payout_amount"], p.get("popularity", 0)
-                                                ))
+                                                # #185: 値が同じなら書き換えない (id・created_at を残す)
+                                                upsert_if_changed(conn, "payouts", ("race_id", "bet_type", "combination"), {
+                                                    "race_id": rid, "bet_type": p["bet_type"],
+                                                    "combination": p["combination"],
+                                                    "payout_amount": p["payout_amount"],
+                                                    "popularity": p.get("popularity", 0),
+                                                })
                         except Exception as e:
                             print(f"  ⚠️ 結果取得エラー {rid}: {e}")
 
@@ -635,21 +634,17 @@ def api_predict_date(date_str):
                     shutuba = scraper.scrape_shutuba(race_id)
                     if shutuba and shutuba.get("entries"):
                         with get_db() as conn:
-                            conn.execute("""
-                                INSERT OR REPLACE INTO races
-                                (race_id, race_date, venue, race_number, race_name, grade,
-                                 distance, surface, direction, weather, track_condition, horse_count, start_time)
-                                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                            """, (
-                                race_id, shutuba.get("race_date", ""),
-                                shutuba.get("venue", ""), shutuba.get("race_number", 0),
-                                shutuba.get("race_name", ""), shutuba.get("grade", ""),
-                                shutuba.get("distance", 0), shutuba.get("surface", ""),
-                                shutuba.get("direction", ""), shutuba.get("weather", ""),
-                                shutuba.get("track_condition", ""),
-                                len(shutuba.get("entries", [])),
-                                shutuba.get("start_time", "")
-                            ))
+                            # #185: 値が全部同じなら書き換えない (旧 INSERT OR REPLACE と同じ値)
+                            upsert_if_changed(conn, "races", ("race_id",), {
+                                "race_id": race_id, "race_date": shutuba.get("race_date", ""),
+                                "venue": shutuba.get("venue", ""), "race_number": shutuba.get("race_number", 0),
+                                "race_name": shutuba.get("race_name", ""), "grade": shutuba.get("grade", ""),
+                                "distance": shutuba.get("distance", 0), "surface": shutuba.get("surface", ""),
+                                "direction": shutuba.get("direction", ""), "weather": shutuba.get("weather", ""),
+                                "track_condition": shutuba.get("track_condition", ""),
+                                "horse_count": len(shutuba.get("entries", [])),
+                                "start_time": shutuba.get("start_time", ""),
+                            })
                             for e in shutuba.get("entries", []):
                                 if e.get("horse_id"):
                                     # 生年は horse_id 先頭4桁。既存行は NULL の時だけ埋める (他の列は従来どおり触らない)
@@ -670,20 +665,20 @@ def api_predict_date(date_str):
                                         INSERT OR IGNORE INTO trainers (trainer_id, trainer_name)
                                         VALUES (?, ?)
                                     """, (e["trainer_id"], e.get("trainer_name", "")))
-                                conn.execute("""
-                                    INSERT OR REPLACE INTO results
-                                    (race_id, horse_id, jockey_id, trainer_id,
-                                     post_position, horse_number, odds, popularity,
-                                     finish_position, finish_time, finish_time_seconds,
-                                     margin, last_3f, passing_order, weight, weight_change, impost)
-                                    VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-                                """, (
-                                    race_id, e.get("horse_id", ""),
-                                    e.get("jockey_id", ""), e.get("trainer_id", ""),
-                                    e.get("post_position", 0), e.get("horse_number", 0),
-                                    0, 0, 0, "", 0, "", 0, "", 0, 0,
-                                    e.get("impost", 0)
-                                ))
+                                # #185: 旧 INSERT OR REPLACE と同じ値 (既定値に戻していた
+                                # corner_positions・finish_status も明示) を書くが、行は消さない
+                                upsert_if_changed(conn, "results", ("race_id", "horse_number"), {
+                                    "race_id": race_id, "horse_id": e.get("horse_id", ""),
+                                    "jockey_id": e.get("jockey_id", ""), "trainer_id": e.get("trainer_id", ""),
+                                    "post_position": e.get("post_position", 0),
+                                    "horse_number": e.get("horse_number", 0),
+                                    "odds": 0, "popularity": 0,
+                                    "finish_position": 0, "finish_time": "", "finish_time_seconds": 0,
+                                    "margin": "", "last_3f": 0, "passing_order": "",
+                                    "weight": 0, "weight_change": 0,
+                                    "impost": e.get("impost", 0),
+                                    "corner_positions": None, "finish_status": "",
+                                })
 
                 # レース情報再取得
                 with get_db() as conn:
@@ -1000,15 +995,13 @@ def api_predict_date(date_str):
                         race_data_for_payout = scraper.scrape_race_result(race_id)
                         if race_data_for_payout and race_data_for_payout.get("payouts"):
                             for p in race_data_for_payout["payouts"]:
-                                conn.execute("""
-                                    INSERT OR REPLACE INTO payouts
-                                    (race_id, bet_type, combination, payout_amount, popularity)
-                                    VALUES (?, ?, ?, ?, ?)
-                                """, (
-                                    race_id, p["bet_type"],
-                                    p["combination"], p["payout_amount"],
-                                    p.get("popularity", 0)
-                                ))
+                                # #185: 値が同じなら書き換えない (id・created_at を残す)
+                                upsert_if_changed(conn, "payouts", ("race_id", "bet_type", "combination"), {
+                                    "race_id": race_id, "bet_type": p["bet_type"],
+                                    "combination": p["combination"],
+                                    "payout_amount": p["payout_amount"],
+                                    "popularity": p.get("popularity", 0),
+                                })
                             # 再取得
                             payout_rows = conn.execute("""
                                 SELECT bet_type, combination, payout_amount, popularity

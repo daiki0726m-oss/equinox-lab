@@ -2842,17 +2842,17 @@ def fetch_weekend_races():
                         # #169: 天候・馬場が空 (発表前) なら既存の値を空で消さない
                         from race_meta import keep_existing_race_meta
                         data = keep_existing_race_meta(rid, data, conn=conn)
-                        conn.execute("""
-                            INSERT OR REPLACE INTO races
-                            (race_id, race_name, race_date, venue, race_number,
-                             surface, distance, grade, direction, weather,
-                             track_condition, horse_count, start_time)
-                            VALUES (?,?,?,?,?,?,?,?,?,?,?,?,?)
-                        """, (data['race_id'], data['race_name'], data['race_date'],
-                              data['venue'], data['race_number'], data['surface'],
-                              data['distance'], data['grade'], data['direction'],
-                              data['weather'], data['track_condition'],
-                              data['horse_count'], data['start_time']))
+                        # #185: 値が全部同じなら書き換えない (旧 INSERT OR REPLACE と同じ値)
+                        from database import upsert_if_changed
+                        upsert_if_changed(conn, "races", ("race_id",), {
+                            "race_id": data['race_id'], "race_name": data['race_name'],
+                            "race_date": data['race_date'], "venue": data['venue'],
+                            "race_number": data['race_number'], "surface": data['surface'],
+                            "distance": data['distance'], "grade": data['grade'],
+                            "direction": data['direction'], "weather": data['weather'],
+                            "track_condition": data['track_condition'],
+                            "horse_count": data['horse_count'], "start_time": data['start_time'],
+                        })
 
                         # 出走馬もresultsに仮登録（horse_number, horse_id, odds, popularity等）
                         # impost(斤量)もINSERTするように修正(features.pyがdtype要求するため必須)
