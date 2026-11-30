@@ -59,8 +59,17 @@ jobs:
     permissions:
       contents: write
       actions: write   # ← cron 不発時に auto_post_x.yml を内部 dispatch できるように
+    # 🟰 #183: db_pack.sh の「中身が HEAD と同じなら gz を書き換えない」をこの runner では使わない。
+    # runner の HEAD は自分が最後に push した gz なので、その後に別の workflow が古い DB を -X theirs で
+    # push して当日の着順を消しても、runner の手元は HEAD と同じ = 押し直さなくなる (従来は毎回バイトが
+    # 変わるので DB_PUSH の周ごとに押し直し、結果的に直していた)。最終 step でも、push に失敗したまま
+    # の commit を「変更なし」で流さないように従来どおり固める。いまは collect が完走レースを
+    # INSERT OR REPLACE で保存し直す (rowid と created_at が毎回変わる) ので、どのみち毎周「変更あり」に
+    # なり、この指定で失うものは無い。書き手を直して同一判定が効くようになったら、HEAD でなく
+    # origin の gz と比べる形にしてから外す。
     env:
       BOOK_RULES_KEY: ${{ secrets.BOOK_RULES_KEY }}   # #184 血統の得意条件の復号鍵 (無ければ付かないだけ)
+      DB_PACK_ALWAYS: "1"
     steps:
       # 🕖 #182 (2026-11-28): 朝の予想生成 (auto_post_x の ensure_runner、07時台) に早めに起こされた時は
       # 08:25 JST まで待ってから始める。11/28 は 07:14 の予想生成の後、runner の起動 cron (08:30〜) と

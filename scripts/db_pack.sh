@@ -1,7 +1,31 @@
 #!/bin/bash
 # keiba.db (作業ファイル) → keiba.db.gz (git管理用) に圧縮 (#64)
-# -n: gzip ヘッダから timestamp を除去 = 内容が同一ならバイト同一 (no-op commit 防止)
+# -n: gzip ヘッダから timestamp を除去する。ただしこれだけでは「中身が同じならバイト同一」にならない
+#     (下の #183 を参照)。中身が同じ時は HEAD の gz をそのまま残すことで no-op commit を防ぐ。
 set -e
+
+# 🟰 #183 (2026-11-28): DB の中身が変わっていなければ keiba.db.gz を書き換えない。
+#   unpack (索引の貼り直し + _pack_meta 削除) と pack (_pack_meta 作成 + 索引削除 + VACUUM) の往復で
+#   SQLite ヘッダの schema cookie (+25) と file change counter (+2) が進み、CI (SQLite 3.46) と手元
+#   (3.51) では VACUUM 後のページ配置まで変わる。そのため何も変えていない run でも gz のバイト列が
+#   毎回変わり、各 workflow の `git diff --cached --quiet` (変更なし判定) が一度も真になっていなかった
+#   (= 26MB の無駄 commit と、-X theirs で古い DB を push する #70 型の巻き戻しの機会)。
+#   バイト列は SQLite の版がある限り揃えられないので、論理的な中身 (定義・索引・全行) を
+#   「この job が展開した版」(db_unpack.sh が blob id を記録) と HEAD の gz に突き合わせ、どちらかと
+#   同じなら HEAD の gz に戻して終える (scripts/db_same_as_head.py、手元の実測で約1秒)。
+#   展開した版と比べるのは、展開の後で git pull して HEAD が他の workflow の新しい gz に進む job
+#   (auto_post_x の投稿ロック) でも「何も変えていない」と判定し、古い DB を push しないため。
+#   この判定は下の取り込み (#84/#169) より前に行う: 何も変えていない run は push しないので、
+#   origin の新しい行を取り込む必要が無い (取り込むと「変更あり」になり、まさに古い DB を push する)。
+#   判定できない時 (HEAD に gz が無い・展開失敗・時間切れ・例外) は従来どおり固める。
+#   DB_PACK_ALWAYS=1 で判定を飛ばして従来どおり固める (race_day_runner はこれを使う。理由は同 workflow の env)。
+if [ "${DB_PACK_ALWAYS:-}" != "1" ] && python3 scripts/db_same_as_head.py; then
+  if git checkout HEAD -- keiba.db.gz 2>/dev/null; then
+    echo "📦 keiba.db.gz は HEAD のまま (中身が同じなので固め直さない, #183)"
+    exit 0
+  fi
+  echo "⚠️ #183: HEAD の keiba.db.gz に戻せなかった → 従来どおり固める"
+fi
 
 # 🛡 #84: commit 直前に origin/main の「未来レース」を local に退避マージ。
 #   9+ workflow が並行で keiba.db.gz を read-modify-write し、push 時の -X theirs

@@ -7,6 +7,15 @@ if [ -f keiba.db.gz ]; then
   #   (最終レビューで再現: malformed、または当て直しが消えた gz が exit 0 で push 対象になる)。
   rm -f keiba.db-wal keiba.db-shm
   gunzip -c keiba.db.gz > keiba.db
+  # 🟰 #183: 展開した gz の blob id と、その時点の HEAD の gz の blob id を git ディレクトリ
+  #   (worktree ごとに別) に記録する。db_pack.sh は「展開したのがその時の HEAD の gz だった」時に限り
+  #   展開した版と中身を比べ、同じなら「この job は DB を何も変えていない」として gz を書き換えない。
+  #   展開の後で git pull して HEAD の gz が進む job (auto_post_x の投稿ロック) でも正しく判定するため。
+  #   手で別の版を checkout して展開した時 (巻き戻し・衝突の手動解決) は2行が食い違うので使わない
+  #   (= HEAD と比べ、違えば固める)。記録できなくても展開は続ける (db_pack.sh は HEAD と比べる)。
+  _base=$(git rev-parse --git-path keiba_db_base 2>/dev/null) \
+    && { git hash-object keiba.db.gz; git rev-parse --verify --quiet HEAD:keiba.db.gz; } \
+       2>/dev/null > "$_base" || true
   # 📉 #153 (2026-09-10): db_pack.sh は索引を落として固めている (gz -35%)。
   #   _pack_meta に退避された DDL から元の索引を貼り直す (実測 0.6 秒)。
   #   _pack_meta が無い gz (旧形式) はそのまま = 後方互換。

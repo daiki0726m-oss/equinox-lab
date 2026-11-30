@@ -178,6 +178,11 @@ jobs:
             bash scripts/db_unpack.sh
             python3 scripts/backfill_horse_meta.py --apply "$U" | tee "$RUNNER_TEMP/apply.log"
             bash scripts/db_pack.sh
+            git add keiba.db.gz
+            # #183: 中身が HEAD と同じなら db_pack は HEAD の gz を残す (= commit しない)。下の検査は
+            #   「これから commit する gz」を確かめるものなので、commit しない時は検査しない
+            #   (HEAD が旧形式の gz なら _pack_meta が無く、何もしていないのに検査で落ちる)
+            if git diff --staged --quiet; then echo "📭 変更なし (既に補完済み)"; exit 0; fi
             # #167: 固めた gz が壊れていない・索引の退避 (_pack_meta) が空でないことを確かめてから commit
             python3 - <<'PY'
           import gzip, shutil, sqlite3, sys, os
@@ -191,8 +196,6 @@ jobs:
           print(f"🔎 pack check: integrity={ok} / 索引の退避 {meta} 件 / 生年が空 {nb} 頭")
           sys.exit(0 if (ok == "ok" and meta > 0) else 1)
           PY
-            git add keiba.db.gz
-            if git diff --staged --quiet; then echo "📭 変更なし (既に補完済み)"; exit 0; fi
             git commit -q -m "🐴 Backfill horse meta (${{ inputs.what }}): 生年・母・追い切りD評価"
             if git push origin HEAD:main; then
               echo "🚀 pushed (try $i)"
