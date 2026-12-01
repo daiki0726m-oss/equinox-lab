@@ -1,9 +1,7 @@
 {
  "note": "#169: ROI 監視の要降格フラグの連続記録。weekly_retrain が scripts/roi_flag_alert.py で更新する。ISO週 (JST) ごとに1件。導入時点から数え始める (それ以前のフラグは母集団が誤っていたため)。",
  "min_streak": 2,
- "alerting": [
-  "trio_focus_band"
- ],
+ "alerting": [],
  "weeks": {
   "2026-W46": {
    "recorded_at": "2026-11-09T20:13:12+09:00",
@@ -38,13 +36,14 @@
      "roi_pct": 72.1
     }
    }
+  },
+  "2026-W49": {
+   "recorded_at": "2026-12-02T05:54:32+09:00",
+   "roi_generated_at": "2026-12-01T20:54:30.986903",
+   "population": "169-funded-bets-v1",
+   "flagged": {}
   }
  },
- "notified_streaks": {
-  "trio_focus_band": {
-   "start": "2026-W47",
-   "at": "2026-11-24T22:32:56+09:00"
-  }
- },
+ "notified_streaks": {},
  "notified_week": "2026-W48"
 }
