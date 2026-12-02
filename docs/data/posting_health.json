@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-01T20:17:31.425322+09:00",
-  "today": "2026-12-01 (Tue)",
-  "weekday": 1,
+  "generated_at": "2026-12-02T18:10:52.014394+09:00",
+  "today": "2026-12-02 (Wed)",
+  "weekday": 2,
   "slots": {
     "morning": {
       "slot": "morning",
@@ -9,100 +9,100 @@
       "expected": "07:30 JST",
       "deadline": "11:00 JST",
       "recent_success": {
-        "created_at": "2026-12-01T09:20:08+09:00",
+        "created_at": "2026-12-02T07:29:32+09:00",
         "title": "cron",
         "event": "schedule",
-        "delay_minutes": 110
+        "delay_minutes": 0
       },
-      "delay_minutes": 110,
+      "delay_minutes": 0,
       "workflow": "auto_post_x.yml"
     },
     "weekday": {
       "slot": "weekday",
-      "status": "ok_late",
+      "status": "missed",
       "expected": "12:30 JST",
       "deadline": "15:00 JST",
-      "recent_success": {
-        "created_at": "2026-12-01T12:34:56+09:00",
-        "title": "weekday",
-        "event": "workflow_dispatch",
-        "delay_minutes": 5
-      },
-      "delay_minutes": 5,
       "workflow": "auto_post_x.yml"
     },
     "evening": {
       "slot": "evening",
-      "status": "ok",
+      "status": "future",
       "expected": "20:00 JST",
-      "actual": "2026-12-01T20:05:03+09:00",
-      "delay_minutes": 5,
-      "event": "schedule",
       "workflow": "auto_post_x.yml"
     },
     "weekend_morning_predict": {
       "slot": "weekend_morning_predict",
       "status": "not_today",
-      "reason": "今日 (weekday=1) は対象外",
+      "reason": "今日 (weekday=2) は対象外",
       "workflow": "auto_post_x.yml"
     },
     "odds_flash": {
       "slot": "odds_flash",
       "status": "not_today",
-      "reason": "今日 (weekday=1) は対象外",
+      "reason": "今日 (weekday=2) は対象外",
       "workflow": "auto_post_x.yml"
     },
     "post_predict": {
       "slot": "post_predict",
       "status": "not_today",
-      "reason": "今日 (weekday=1) は対象外",
+      "reason": "今日 (weekday=2) は対象外",
       "workflow": "auto_post_x.yml"
     },
     "results": {
       "slot": "results",
       "status": "not_today",
-      "reason": "今日 (weekday=1) は対象外",
+      "reason": "今日 (weekday=2) は対象外",
       "workflow": "auto_post_x.yml"
     },
     "fetch_monday": {
       "slot": "fetch_monday",
       "status": "not_today",
-      "reason": "今日 (weekday=1) は対象外",
+      "reason": "今日 (weekday=2) は対象外",
       "workflow": "fetch_weekend_races.yml"
     },
     "fetch_wednesday": {
       "slot": "fetch_wednesday",
-      "status": "not_today",
-      "reason": "今日 (weekday=1) は対象外",
-      "workflow": "fetch_weekend_races.yml"
+      "status": "missing",
+      "expected": "06:00 JST",
+      "deadline": "09:00 JST",
+      "fallback_mode": "auto",
+      "workflow": "fetch_weekend_races.yml",
+      "note": "deadline 超過だが生成系のため復旧を継続 (#150c)"
     },
     "fetch_friday": {
       "slot": "fetch_friday",
       "status": "not_today",
-      "reason": "今日 (weekday=1) は対象外",
+      "reason": "今日 (weekday=2) は対象外",
       "workflow": "fetch_weekend_races.yml"
     },
     "fetch_saturday": {
       "slot": "fetch_saturday",
       "status": "not_today",
-      "reason": "今日 (weekday=1) は対象外",
+      "reason": "今日 (weekday=2) は対象外",
       "workflow": "fetch_weekend_races.yml"
     },
     "fetch_sunday": {
       "slot": "fetch_sunday",
       "status": "not_today",
-      "reason": "今日 (weekday=1) は対象外",
+      "reason": "今日 (weekday=2) は対象外",
       "workflow": "fetch_weekend_races.yml"
     }
   },
   "summary": {
-    "ok": 1,
-    "missing": 0,
-    "future": 0,
-    "not_today": 9,
-    "missed": 0,
+    "ok": 0,
+    "missing": 1,
+    "future": 1,
+    "not_today": 8,
+    "missed": 1,
     "ok_delayed": 0,
-    "ok_late": 2
+    "ok_late": 1
   },
-  "missed_slots": []
+  "missed_slots": [
+    {
+      "slot": "weekday",
+      "workflow": "auto_post_x.yml",
+      "expected": "12:30 JST",
+      "deadline": "15:00 JST"
+    }
+  ]
 }
