@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-05T02:30:17.566308+09:00",
+ "generated_at": "2026-12-05T06:44:04.295646+09:00",
  "capture": {
   "groups": {
    "flat": {
@@ -256,9 +256,9 @@
    "roi": {
     "available": true,
     "thresholds": {
-     "S": 32.9,
+     "S": 32.3,
      "A": 20.5,
-     "B": 12.4,
+     "B": 12.3,
      "C": 7.4
     },
     "n": 400,
@@ -290,13 +290,13 @@
   "window_matches_model": false,
   "model_retrained_uncommitted": false,
   "thresholds": {
-   "top_prob": 0.1677,
-   "top3_sum": 0.412
+   "top_prob": 0.1758,
+   "top3_sum": 0.4073
   },
   "window_rule": "since_prev_model",
   "n_current": 21,
   "n_older": 31,
-  "sd_median_current": 0.7668,
+  "sd_median_current": 0.7666,
   "sd_median_older": 0.8127,
   "dispersion_ratio": 1.06,
   "dispersion_ratio_limit": 1.4,
