@@ -1438,22 +1438,28 @@ function isScratched(h) {
 }
 
 // #184: 血統の得意条件 (血統書籍の種牡馬別条件を DB で照合したもの)。表示専用。
-// 検証で差が出たのは単勝60倍以上・条件の確度が再現/近似の馬だけ → その馬にだけ出す
-// (60倍未満は対照と区別できず、本文のみの条件は証拠が弱い)。オッズは書き出し時点の値。
-const BLOOD_TIP = '血統書籍の得意条件に合う単勝60倍以上の馬。過去の検証では同じ種牡馬の人気薄より複勝回収率が高かったが、まだ実戦で確かめている段階。複勝の的中は5%前後。印・買い目には使っていない';
+// #189 (2026-12-05): ユーザー判断「表示広げて単勝の基準は無くしていい」で、単勝60倍以上の条件を外した。
+// 条件の確度が再現/近似の馬すべてに出す (本文のみの条件は証拠が弱いので従来どおり出さない)。
+// 検証で回収率の差が見えたのは60倍以上だけなので、その馬は従来どおり「🧬血統穴」、それより人気の馬は
+// 「🧬血統」と分けて出す。オッズは書き出し時点の値 (発売前は 0 なので帯は分けられない)。
+const BLOOD_TIP = '血統書籍の得意条件に合う馬 (条件の確度: 再現・近似)。過去の検証で回収率の差が見えたのは単勝60倍以上 (🧬血統穴) だけで、それより人気の馬は同じ種牡馬のほかの走りと区別できなかった。まだ実戦で確かめている段階。印・買い目には使っていない';
+function isBlood(h) {
+  return !!(h && !isScratched(h) && (h.blood_buy === 'reproduced' || h.blood_buy === 'approx'));
+}
 function isBloodAna(h) {
-  return !!(h && !isScratched(h) && (h.blood_buy === 'reproduced' || h.blood_buy === 'approx')
-            && (h.odds_win || 0) >= 60);
+  return isBlood(h) && (h.odds_win || 0) >= 60;
 }
 function bloodBadge(h, scr) {
-  if (scr || !isBloodAna(h)) return '';
-  return `<span class="blood-badge" title="${BLOOD_TIP}">🧬血統穴</span>`;
+  if (scr || !isBlood(h)) return '';
+  return `<span class="blood-badge" title="${BLOOD_TIP}">${isBloodAna(h) ? '🧬血統穴' : '🧬血統'}</span>`;
 }
 // 人気薄は「全頭を表示」の中に畳まれがちなので、該当馬はリストの下に名前で出す (タッチ端末は title が読めない)
 function bloodNote(horses) {
-  const xs = (horses || []).filter(isBloodAna);
+  const xs = (horses || []).filter(isBlood);
   if (!xs.length) return '';
-  return `<div class="blood-note">🧬血統穴: ${xs.map(h => `${numText(h)} ${h.horse_name || ''} (${h.odds_win}倍)`).join('・')}`
+  const one = h => `${numText(h)} ${h.horse_name || ''}`
+                 + ((h.odds_win || 0) > 0 ? ` (${h.odds_win}倍${isBloodAna(h) ? '・穴' : ''})` : '');
+  return `<div class="blood-note">🧬血統: ${xs.map(one).join('・')}`
        + `<span class="blood-note-sub">${BLOOD_TIP}</span></div>`;
 }
 
