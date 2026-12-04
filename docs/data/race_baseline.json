@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-02T05:54:28.248147+09:00",
+ "generated_at": "2026-12-05T02:30:17.566308+09:00",
  "capture": {
   "groups": {
    "flat": {
@@ -202,9 +202,9 @@
  "confidence": {
   "available": true,
   "n": 400,
-  "sample": "点数表 base の◎ (影の印の◎ 71件 + #175 より前の◎ 329件)",
+  "sample": "点数表 base の◎ (印として付いた◎ 21件 + 影の印の◎ 71件 + #175 より前の◎ 308件)",
   "scorecard": "base",
-  "sample_period": "2026-09-13〜2026-11-30",
+  "sample_period": "2026-09-20〜2026-12-06",
   "target_mix": {
    "S": 0.18,
    "A": 0.24,
@@ -214,93 +214,93 @@
   },
   "thresholds": {
    "S": 33.9,
-   "A": 24.2,
+   "A": 23.4,
    "B": 13.8,
    "C": 9.5
   },
   "calibrated_on": "補正後 (confidence.post_adjust 込み) の最終構成比",
   "mix_before_adjust": {
    "S": 0.1125,
-   "A": 0.205,
-   "B": 0.395,
-   "C": 0.1775,
+   "A": 0.215,
+   "B": 0.3825,
+   "C": 0.18,
    "D": 0.11
   },
   "mix_after_adjust": {
    "S": 0.1825,
-   "A": 0.24,
+   "A": 0.2375,
    "B": 0.29,
-   "C": 0.1775,
+   "C": 0.18,
    "D": 0.11
   },
-  "adjusted_share": 0.175,
+  "adjusted_share": 0.1625,
   "realized_mix": {
-   "S": 0.2432,
-   "A": 0.1915,
-   "B": 0.1945,
-   "C": 0.1884,
-   "D": 0.1824
+   "S": 0.2249,
+   "A": 0.2036,
+   "B": 0.2006,
+   "C": 0.1945,
+   "D": 0.1763
   },
   "realized_n": 329,
   "realized_note": "各予測の時点の閾値・補正で付いた信頼度 (predictions_cache.confidence)",
   "realized_new_logic_since": "2026-11-07",
   "realized_new_logic_mix": {
-   "S": 0.1125,
-   "A": 0.1875,
-   "B": 0.425,
-   "C": 0.1625,
-   "D": 0.1125
+   "S": 0.1188,
+   "A": 0.198,
+   "B": 0.396,
+   "C": 0.1683,
+   "D": 0.1188
   },
-  "realized_new_logic_n": 80,
+  "realized_new_logic_n": 101,
   "by_scorecard": {
    "roi": {
     "available": true,
     "thresholds": {
-     "S": 33.1,
-     "A": 20.2,
-     "B": 12.3,
-     "C": 6.9
+     "S": 32.9,
+     "A": 20.5,
+     "B": 12.4,
+     "C": 7.4
     },
     "n": 400,
-    "sample": "点数表 roi の◎ (印として付いた◎ 71件 + 過去を roi で選び直した◎ 329件)",
-    "sample_period": "2026-09-13〜2026-11-30"
+    "sample": "点数表 roi の◎ (印として付いた◎ 71件 + 影の印の◎ 21件 + 過去を roi で選び直した◎ 308件)",
+    "sample_period": "2026-09-20〜2026-12-06"
    },
    "base": {
     "available": true,
     "thresholds": {
      "S": 33.9,
-     "A": 24.2,
+     "A": 23.4,
      "B": 13.8,
      "C": 9.5
     },
     "n": 400,
-    "sample": "点数表 base の◎ (影の印の◎ 71件 + #175 より前の◎ 329件)",
-    "sample_period": "2026-09-13〜2026-11-30"
+    "sample": "点数表 base の◎ (印として付いた◎ 21件 + 影の印の◎ 71件 + #175 より前の◎ 308件)",
+    "sample_period": "2026-09-20〜2026-12-06"
    }
   }
  },
  "bet_gate": {
   "available": true,
-  "n": 31,
+  "n": 52,
   "target_block_rate": {
    "top_prob": 0.3,
    "top3_sum": 0.25
   },
-  "model_deployed_at": "2026-11-24 22:33:15",
+  "model_deployed_at": "2026-12-02 05:54:37",
   "window_matches_model": false,
-  "model_retrained_uncommitted": true,
+  "model_retrained_uncommitted": false,
   "thresholds": {
-   "top_prob": 0.1605,
-   "top3_sum": 0.4073
+   "top_prob": 0.1677,
+   "top3_sum": 0.412
   },
-  "window_rule": "current_model",
-  "n_current": 31,
-  "n_older": null,
-  "sd_median_current": null,
-  "sd_median_older": null,
-  "dispersion_ratio": null,
+  "window_rule": "since_prev_model",
+  "n_current": 21,
+  "n_older": 31,
+  "sd_median_current": 0.7668,
+  "sd_median_older": 0.8127,
+  "dispersion_ratio": 1.06,
   "dispersion_ratio_limit": 1.4,
-  "prev_model_deployed_at": null
+  "prev_model_deployed_at": "2026-11-24 22:33:15"
  },
  "confidence_adjust_watch": {
   "since": "2026-11-07",
