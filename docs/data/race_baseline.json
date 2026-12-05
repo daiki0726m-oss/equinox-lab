@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-05T06:44:04.295646+09:00",
+ "generated_at": "2026-12-05T10:08:43.848404+09:00",
  "capture": {
   "groups": {
    "flat": {
@@ -277,6 +277,17 @@
     "sample": "点数表 base の◎ (印として付いた◎ 21件 + 影の印の◎ 71件 + #175 より前の◎ 308件)",
     "sample_period": "2026-09-20〜2026-12-06"
    }
+  },
+  "keep_reason": "週末の途中 (土曜の予想の確定 (9:30) 後)",
+  "if_rebuilt": {
+   "thresholds": {
+    "S": 33.9,
+    "A": 23.4,
+    "B": 13.7,
+    "C": 9.4
+   },
+   "n": 400,
+   "sample_period": "2026-09-20〜2026-12-06"
   }
  },
  "bet_gate": {
@@ -300,7 +311,14 @@
   "sd_median_older": 0.8127,
   "dispersion_ratio": 1.06,
   "dispersion_ratio_limit": 1.4,
-  "prev_model_deployed_at": "2026-11-24 22:33:15"
+  "prev_model_deployed_at": "2026-11-24 22:33:15",
+  "keep_reason": "週末の途中 (土曜の予想の確定 (9:30) 後)",
+  "sunday_check": {
+   "available": false,
+   "n": 21,
+   "model_deployed_at": "2026-12-02 05:54:37",
+   "note": "現モデルだけの窓の使えるレースが 21 件 (< 30) → 比較しない"
+  }
  },
  "confidence_adjust_watch": {
   "since": "2026-11-07",
