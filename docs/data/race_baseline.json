@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-06T04:07:31.984031+09:00",
+ "generated_at": "2026-12-06T07:10:00.008679+09:00",
  "capture": {
   "groups": {
    "flat": {
@@ -282,7 +282,7 @@
   "if_rebuilt": {
    "thresholds": {
     "S": 34.6,
-    "A": 23.4,
+    "A": 23.2,
     "B": 13.5,
     "C": 9.4
    },
@@ -322,22 +322,22 @@
     "top3_sum": 0.4073
    },
    "thresholds_current_window": {
-    "top_prob": 0.1736,
-    "top3_sum": 0.4141
+    "top_prob": 0.1792,
+    "top3_sum": 0.4275
    },
    "block_rate_kept": {
+    "top_prob": 0.2927,
+    "top3_sum": 0.1951,
+    "either": 0.3171
+   },
+   "block_rate_current_window": {
     "top_prob": 0.3171,
     "top3_sum": 0.2439,
     "either": 0.3415
    },
-   "block_rate_current_window": {
-    "top_prob": 0.3171,
-    "top3_sum": 0.2683,
-    "either": 0.3659
-   },
    "diff_pt": {
-    "top_prob": 0.0,
-    "top3_sum": -2.4,
+    "top_prob": -2.4,
+    "top3_sum": -4.9,
     "either": -2.4
    },
    "note": "閾値は据え置き (KEEP_BET_GATE)。比較のみ"
