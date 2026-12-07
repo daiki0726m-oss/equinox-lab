@@ -1,21 +1,34 @@
 {
-  "generated_at": "2026-12-07T10:19:56.075216+09:00",
+  "generated_at": "2026-12-07T18:59:26.655017+09:00",
   "today": "2026-12-07 (Mon)",
   "weekday": 0,
   "slots": {
     "morning": {
       "slot": "morning",
-      "status": "ok_delayed",
+      "status": "ok_late",
       "expected": "07:30 JST",
-      "actual": "2026-12-07T03:04:08+09:00",
+      "deadline": "11:00 JST",
+      "recent_success": {
+        "created_at": "2026-12-07T03:04:08+09:00",
+        "title": "cron",
+        "event": "schedule",
+        "delay_minutes": -266
+      },
       "delay_minutes": -266,
-      "event": "schedule",
       "workflow": "auto_post_x.yml"
     },
     "weekday": {
       "slot": "weekday",
-      "status": "future",
+      "status": "ok_late",
       "expected": "12:30 JST",
+      "deadline": "15:00 JST",
+      "recent_success": {
+        "created_at": "2026-12-07T13:13:42+09:00",
+        "title": "cron",
+        "event": "schedule",
+        "delay_minutes": 44
+      },
+      "delay_minutes": 44,
       "workflow": "auto_post_x.yml"
     },
     "evening": {
@@ -50,12 +63,17 @@
     },
     "fetch_monday": {
       "slot": "fetch_monday",
-      "status": "missing",
+      "status": "ok_late",
       "expected": "06:00 JST",
       "deadline": "09:00 JST",
-      "fallback_mode": "auto",
-      "workflow": "fetch_weekend_races.yml",
-      "note": "deadline 超過だが生成系のため復旧を継続 (#150c)"
+      "recent_success": {
+        "created_at": "2026-12-07T11:23:24+09:00",
+        "title": "📅 fetch weekend races",
+        "event": "schedule",
+        "delay_minutes": 323
+      },
+      "delay_minutes": 323,
+      "workflow": "fetch_weekend_races.yml"
     },
     "fetch_wednesday": {
       "slot": "fetch_wednesday",
@@ -84,12 +102,12 @@
   },
   "summary": {
     "ok": 0,
-    "missing": 1,
-    "future": 2,
+    "missing": 0,
+    "future": 1,
     "not_today": 8,
     "missed": 0,
-    "ok_delayed": 1,
-    "ok_late": 0
+    "ok_delayed": 0,
+    "ok_late": 3
   },
   "missed_slots": []
 }
