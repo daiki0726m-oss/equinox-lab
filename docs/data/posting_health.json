@@ -1,18 +1,29 @@
 {
-  "generated_at": "2026-12-09T05:57:48.205128+09:00",
+  "generated_at": "2026-12-09T14:16:02.156039+09:00",
   "today": "2026-12-09 (Wed)",
   "weekday": 2,
   "slots": {
     "morning": {
       "slot": "morning",
-      "status": "future",
+      "status": "ok_late",
       "expected": "07:30 JST",
+      "deadline": "11:00 JST",
+      "recent_success": {
+        "created_at": "2026-12-09T07:37:08+09:00",
+        "title": "cron",
+        "event": "schedule",
+        "delay_minutes": 7
+      },
+      "delay_minutes": 7,
       "workflow": "auto_post_x.yml"
     },
     "weekday": {
       "slot": "weekday",
-      "status": "future",
+      "status": "ok",
       "expected": "12:30 JST",
+      "actual": "2026-12-09T12:34:16+09:00",
+      "delay_minutes": 4,
+      "event": "workflow_dispatch",
       "workflow": "auto_post_x.yml"
     },
     "evening": {
@@ -53,9 +64,12 @@
     },
     "fetch_wednesday": {
       "slot": "fetch_wednesday",
-      "status": "future",
+      "status": "missing",
       "expected": "06:00 JST",
-      "workflow": "fetch_weekend_races.yml"
+      "deadline": "09:00 JST",
+      "fallback_mode": "auto",
+      "workflow": "fetch_weekend_races.yml",
+      "note": "deadline 超過だが生成系のため復旧を継続 (#150c)"
     },
     "fetch_friday": {
       "slot": "fetch_friday",
@@ -77,13 +91,13 @@
     }
   },
   "summary": {
-    "ok": 0,
-    "missing": 0,
-    "future": 4,
+    "ok": 1,
+    "missing": 1,
+    "future": 1,
     "not_today": 8,
     "missed": 0,
     "ok_delayed": 0,
-    "ok_late": 0
+    "ok_late": 1
   },
   "missed_slots": []
 }
