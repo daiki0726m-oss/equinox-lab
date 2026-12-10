@@ -1,13 +1,16 @@
 {
- "generated_at": "2026-12-09T13:38:08.158208+09:00",
+ "generated_at": "2026-12-10T17:47:48.551427+09:00",
  "external_layer_ok": false,
  "last_external_dispatch": null,
  "silent_days": null,
- "manual_dispatches_ignored": 13,
+ "manual_dispatches_ignored": 9,
  "window_days": 3,
  "daily": {
-  "2026-12-09": {
+  "2026-12-10": {
    "bot": 4
+  },
+  "2026-12-09": {
+   "bot": 5
   },
   "2026-12-08": {
    "bot": 5
@@ -49,10 +52,7 @@
    "bot": 10
   },
   "2026-11-26": {
-   "bot": 10
-  },
-  "2026-11-25": {
-   "bot": 2
+   "bot": 1
   }
  }
 }
