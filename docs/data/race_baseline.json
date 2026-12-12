@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-12T10:51:30.961946+09:00",
+ "generated_at": "2026-12-12T15:42:05.972914+09:00",
  "capture": {
   "groups": {
    "flat": {
@@ -8,46 +8,46 @@
       "label": "10頭以下",
       "min": 0,
       "max": 10,
-      "n": 158,
-      "cap5": 0.4557,
-      "cap7": 0.6266,
+      "n": 161,
+      "cap5": 0.4534,
+      "cap7": 0.6273,
       "avg_captured": 2.348
      },
      {
       "label": "11-12頭",
       "min": 11,
       "max": 12,
-      "n": 187,
-      "cap5": 0.2727,
-      "cap7": 0.4064,
-      "avg_captured": 2.048
+      "n": 193,
+      "cap5": 0.2746,
+      "cap7": 0.4145,
+      "avg_captured": 2.052
      },
      {
       "label": "13-14頭",
       "min": 13,
       "max": 14,
-      "n": 179,
-      "cap5": 0.2067,
-      "cap7": 0.3017,
-      "avg_captured": 1.939
+      "n": 182,
+      "cap5": 0.2033,
+      "cap7": 0.3022,
+      "avg_captured": 1.94
      },
      {
       "label": "15-16頭",
       "min": 15,
       "max": 16,
-      "n": 365,
-      "cap5": 0.1726,
-      "cap7": 0.2384,
-      "avg_captured": 1.737
+      "n": 366,
+      "cap5": 0.1749,
+      "cap7": 0.2404,
+      "avg_captured": 1.74
      },
      {
       "label": "17頭以上",
       "min": 17,
       "max": 99,
-      "n": 88,
-      "cap5": 0.0909,
-      "cap7": 0.1818,
-      "avg_captured": 1.511
+      "n": 89,
+      "cap5": 0.0899,
+      "cap7": 0.1798,
+      "avg_captured": 1.517
      }
     ]
    },
@@ -57,46 +57,46 @@
       "label": "10頭以下",
       "min": 0,
       "max": 10,
-      "n": 190,
-      "cap5": 0.5842,
-      "cap7": 0.7789,
-      "avg_captured": 2.495
+      "n": 193,
+      "cap5": 0.5803,
+      "cap7": 0.7772,
+      "avg_captured": 2.492
      },
      {
       "label": "11-12頭",
       "min": 11,
       "max": 12,
-      "n": 172,
-      "cap5": 0.3256,
-      "cap7": 0.4826,
-      "avg_captured": 2.163
+      "n": 174,
+      "cap5": 0.3276,
+      "cap7": 0.4885,
+      "avg_captured": 2.167
      },
      {
       "label": "13-14頭",
       "min": 13,
       "max": 14,
-      "n": 157,
-      "cap5": 0.3057,
-      "cap7": 0.4522,
-      "avg_captured": 2.083
+      "n": 159,
+      "cap5": 0.3145,
+      "cap7": 0.4591,
+      "avg_captured": 2.094
      },
      {
       "label": "15-16頭",
       "min": 15,
       "max": 16,
-      "n": 297,
-      "cap5": 0.3165,
-      "cap7": 0.3973,
-      "avg_captured": 1.997
+      "n": 302,
+      "cap5": 0.3146,
+      "cap7": 0.3974,
+      "avg_captured": 1.993
      },
      {
       "label": "17頭以上",
       "min": 17,
       "max": 99,
-      "n": 73,
-      "cap5": 0.1644,
-      "cap7": 0.2329,
-      "avg_captured": 1.699
+      "n": 74,
+      "cap5": 0.1757,
+      "cap7": 0.2432,
+      "avg_captured": 1.716
      }
     ]
    }
@@ -113,41 +113,41 @@
       "label": "10頭以下",
       "min": 0,
       "max": 10,
-      "n": 2345,
-      "trio_median": 1730,
-      "trio_over10k": 0.1023
+      "n": 2348,
+      "trio_median": 1740,
+      "trio_over10k": 0.1022
      },
      {
       "label": "11-12頭",
       "min": 11,
       "max": 12,
-      "n": 2109,
+      "n": 2115,
       "trio_median": 4010,
-      "trio_over10k": 0.2523
+      "trio_over10k": 0.252
      },
      {
       "label": "13-14頭",
       "min": 13,
       "max": 14,
-      "n": 2354,
+      "n": 2357,
       "trio_median": 6190,
-      "trio_over10k": 0.3658
+      "trio_over10k": 0.3653
      },
      {
       "label": "15-16頭",
       "min": 15,
       "max": 16,
-      "n": 5290,
+      "n": 5291,
       "trio_median": 9130,
-      "trio_over10k": 0.4762
+      "trio_over10k": 0.4761
      },
      {
       "label": "17頭以上",
       "min": 17,
       "max": 99,
-      "n": 937,
-      "trio_median": 12360,
-      "trio_over10k": 0.5571
+      "n": 938,
+      "trio_median": 12390,
+      "trio_over10k": 0.5576
      }
     ]
    },
@@ -157,41 +157,41 @@
       "label": "10頭以下",
       "min": 0,
       "max": 10,
-      "n": 1471,
-      "trio_median": 1380,
-      "trio_over10k": 0.0938
+      "n": 1474,
+      "trio_median": 1390,
+      "trio_over10k": 0.0936
      },
      {
       "label": "11-12頭",
       "min": 11,
       "max": 12,
-      "n": 1585,
+      "n": 1587,
       "trio_median": 2980,
-      "trio_over10k": 0.1994
+      "trio_over10k": 0.1991
      },
      {
       "label": "13-14頭",
       "min": 13,
       "max": 14,
-      "n": 1967,
-      "trio_median": 4370,
-      "trio_over10k": 0.2786
+      "n": 1969,
+      "trio_median": 4360,
+      "trio_over10k": 0.2783
      },
      {
       "label": "15-16頭",
       "min": 15,
       "max": 16,
-      "n": 4870,
-      "trio_median": 5110,
-      "trio_over10k": 0.3314
+      "n": 4875,
+      "trio_median": 5120,
+      "trio_over10k": 0.3319
      },
      {
       "label": "17頭以上",
       "min": 17,
       "max": 99,
-      "n": 1127,
-      "trio_median": 7350,
-      "trio_over10k": 0.417
+      "n": 1130,
+      "trio_median": 7340,
+      "trio_over10k": 0.4159
      }
     ]
    }
@@ -281,7 +281,7 @@
   "keep_reason": "週末の途中 (土曜の予想の確定 (9:30) 後)",
   "if_rebuilt": {
    "thresholds": {
-    "S": 34.1,
+    "S": 33.9,
     "A": 23.6,
     "B": 13.2,
     "C": 9.3
@@ -328,26 +328,26 @@
   ],
   "population": "新しい補正で信頼度が付き、1円以上張った平場の確定レース (実額)",
   "band": {
-   "n": 17,
-   "spend": 20400,
+   "n": 18,
+   "spend": 21600,
    "ret": 7550,
-   "roi": 0.3701
+   "roi": 0.3495
   },
   "rest": {
-   "n": 68,
-   "spend": 99800,
-   "ret": 101690,
-   "roi": 1.0189
+   "n": 76,
+   "spend": 111000,
+   "ret": 106820,
+   "roi": 0.9623
   },
   "rule": "帯の n≥30 かつ (帯−残り) の95%CI上端<0 で要レビュー",
   "diff": {
-   "est": -0.6488,
+   "est": -0.6128,
    "ci95": [
-    -1.1554,
-    -0.1702
+    -1.1003,
+    -0.1546
    ],
    "top_day_share_of_band_return": 0.3325
   },
-  "status": "サンプル不足 (帯 n=17 < 30)"
+  "status": "サンプル不足 (帯 n=18 < 30)"
  }
 }
