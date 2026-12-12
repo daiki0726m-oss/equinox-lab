@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-12T18:51:42.591651+09:00",
+ "generated_at": "2026-12-13T07:53:01.410482+09:00",
  "capture": {
   "groups": {
    "flat": {
@@ -278,16 +278,16 @@
     "sample_period": "2026-09-22〜2026-12-06"
    }
   },
-  "keep_reason": "週末の途中 (土曜の予想の確定 (9:30) 後)",
+  "keep_reason": "週末の途中 (日曜 = 土曜の予想は確定済み)",
   "if_rebuilt": {
    "thresholds": {
-    "S": 33.9,
-    "A": 23.6,
+    "S": 34.6,
+    "A": 22.2,
     "B": 13.2,
-    "C": 9.3
+    "C": 9.2
    },
    "n": 400,
-   "sample_period": "2026-09-27〜2026-12-13"
+   "sample_period": "2026-10-03〜2026-12-13"
   }
  },
  "bet_gate": {
@@ -312,12 +312,35 @@
   "dispersion_ratio": null,
   "dispersion_ratio_limit": 1.4,
   "prev_model_deployed_at": null,
-  "keep_reason": "週末の途中 (土曜の予想の確定 (9:30) 後)",
+  "keep_reason": "週末の途中 (日曜 = 土曜の予想は確定済み)",
   "sunday_check": {
-   "available": false,
-   "n": 23,
+   "available": true,
+   "n": 41,
    "model_deployed_at": "2026-12-07 21:55:34",
-   "note": "現モデルだけの窓の使えるレースが 23 件 (< 30) → 比較しない"
+   "thresholds_kept": {
+    "top_prob": 0.1719,
+    "top3_sum": 0.4239
+   },
+   "thresholds_current_window": {
+    "top_prob": 0.1889,
+    "top3_sum": 0.437
+   },
+   "block_rate_kept": {
+    "top_prob": 0.2195,
+    "top3_sum": 0.1707,
+    "either": 0.2195
+   },
+   "block_rate_current_window": {
+    "top_prob": 0.2927,
+    "top3_sum": 0.2683,
+    "either": 0.3171
+   },
+   "diff_pt": {
+    "top_prob": -7.3,
+    "top3_sum": -9.8,
+    "either": -9.8
+   },
+   "note": "閾値は据え置き (KEEP_BET_GATE)。比較のみ"
   }
  },
  "confidence_adjust_watch": {
