@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-07T21:55:26.966833+09:00",
+ "generated_at": "2026-12-12T10:51:30.961946+09:00",
  "capture": {
   "groups": {
    "flat": {
@@ -75,9 +75,9 @@
       "label": "13-14頭",
       "min": 13,
       "max": 14,
-      "n": 156,
-      "cap5": 0.3077,
-      "cap7": 0.4551,
+      "n": 157,
+      "cap5": 0.3057,
+      "cap7": 0.4522,
       "avg_captured": 2.083
      },
      {
@@ -101,7 +101,7 @@
     ]
    }
   },
-  "period": "2026-05-10〜2026-12-06",
+  "period": "2026-05-10〜2026-12-12",
   "excluded_post_start": 126,
   "source": "predictions_cache に残る各レースの予測の印 (発走前に作られたものだけ。配信していないレースも含む) × 確定着順 (平場 / 未勝利・新馬・障害 を分けて集計)"
  },
@@ -173,9 +173,9 @@
       "label": "13-14頭",
       "min": 13,
       "max": 14,
-      "n": 1966,
+      "n": 1967,
       "trio_median": 4370,
-      "trio_over10k": 0.2782
+      "trio_over10k": 0.2786
      },
      {
       "label": "15-16頭",
@@ -196,7 +196,7 @@
     ]
    }
   },
-  "period": "2020-01-05〜2026-12-06",
+  "period": "2020-01-05〜2026-12-12",
   "source": "確定配当 (全レース、平場 / 未勝利・新馬・障害 を分けて集計)"
  },
  "confidence": {
@@ -277,6 +277,17 @@
     "sample": "点数表 base の◎ (印として付いた◎ 41件 + 影の印の◎ 71件 + #175 より前の◎ 288件)",
     "sample_period": "2026-09-22〜2026-12-06"
    }
+  },
+  "keep_reason": "週末の途中 (土曜の予想の確定 (9:30) 後)",
+  "if_rebuilt": {
+   "thresholds": {
+    "S": 34.1,
+    "A": 23.6,
+    "B": 13.2,
+    "C": 9.3
+   },
+   "n": 400,
+   "sample_period": "2026-09-27〜2026-12-13"
   }
  },
  "bet_gate": {
@@ -300,7 +311,14 @@
   "sd_median_older": null,
   "dispersion_ratio": null,
   "dispersion_ratio_limit": 1.4,
-  "prev_model_deployed_at": null
+  "prev_model_deployed_at": null,
+  "keep_reason": "週末の途中 (土曜の予想の確定 (9:30) 後)",
+  "sunday_check": {
+   "available": false,
+   "n": 23,
+   "model_deployed_at": "2026-12-07 21:55:34",
+   "note": "現モデルだけの窓の使えるレースが 23 件 (< 30) → 比較しない"
+  }
  },
  "confidence_adjust_watch": {
   "since": "2026-11-07",
