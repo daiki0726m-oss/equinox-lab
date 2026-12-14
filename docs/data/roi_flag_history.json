@@ -48,6 +48,20 @@
    "roi_generated_at": "2026-12-07T12:55:29.396306",
    "population": "169-funded-bets-v1",
    "flagged": {}
+  },
+  "2026-W51": {
+   "recorded_at": "2026-12-15T03:59:23+09:00",
+   "roi_generated_at": "2026-12-14T18:59:22.814902",
+   "population": "169-funded-bets-v1",
+   "flagged": {
+    "trio_focus_band": {
+     "flag": "🔻 要降格レビュー (n>=50 & ROI<80%)",
+     "races": 80,
+     "spend": 111800,
+     "return": 87900,
+     "roi_pct": 78.6
+    }
+   }
   }
  },
  "notified_streaks": {},
