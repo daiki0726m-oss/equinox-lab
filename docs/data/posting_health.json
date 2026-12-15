@@ -1,7 +1,7 @@
 {
-  "generated_at": "2026-12-15T06:46:10.352325+09:00",
-  "today": "2026-12-15 (Tue)",
-  "weekday": 1,
+  "generated_at": "2026-12-16T00:49:12.589515+09:00",
+  "today": "2026-12-16 (Wed)",
+  "weekday": 2,
   "slots": {
     "morning": {
       "slot": "morning",
@@ -24,63 +24,63 @@
     "weekend_morning_predict": {
       "slot": "weekend_morning_predict",
       "status": "not_today",
-      "reason": "今日 (weekday=1) は対象外",
+      "reason": "今日 (weekday=2) は対象外",
       "workflow": "auto_post_x.yml"
     },
     "odds_flash": {
       "slot": "odds_flash",
       "status": "not_today",
-      "reason": "今日 (weekday=1) は対象外",
+      "reason": "今日 (weekday=2) は対象外",
       "workflow": "auto_post_x.yml"
     },
     "post_predict": {
       "slot": "post_predict",
       "status": "not_today",
-      "reason": "今日 (weekday=1) は対象外",
+      "reason": "今日 (weekday=2) は対象外",
       "workflow": "auto_post_x.yml"
     },
     "results": {
       "slot": "results",
       "status": "not_today",
-      "reason": "今日 (weekday=1) は対象外",
+      "reason": "今日 (weekday=2) は対象外",
       "workflow": "auto_post_x.yml"
     },
     "fetch_monday": {
       "slot": "fetch_monday",
       "status": "not_today",
-      "reason": "今日 (weekday=1) は対象外",
+      "reason": "今日 (weekday=2) は対象外",
       "workflow": "fetch_weekend_races.yml"
     },
     "fetch_wednesday": {
       "slot": "fetch_wednesday",
-      "status": "not_today",
-      "reason": "今日 (weekday=1) は対象外",
+      "status": "future",
+      "expected": "06:00 JST",
       "workflow": "fetch_weekend_races.yml"
     },
     "fetch_friday": {
       "slot": "fetch_friday",
       "status": "not_today",
-      "reason": "今日 (weekday=1) は対象外",
+      "reason": "今日 (weekday=2) は対象外",
       "workflow": "fetch_weekend_races.yml"
     },
     "fetch_saturday": {
       "slot": "fetch_saturday",
       "status": "not_today",
-      "reason": "今日 (weekday=1) は対象外",
+      "reason": "今日 (weekday=2) は対象外",
       "workflow": "fetch_weekend_races.yml"
     },
     "fetch_sunday": {
       "slot": "fetch_sunday",
       "status": "not_today",
-      "reason": "今日 (weekday=1) は対象外",
+      "reason": "今日 (weekday=2) は対象外",
       "workflow": "fetch_weekend_races.yml"
     }
   },
   "summary": {
     "ok": 0,
     "missing": 0,
-    "future": 3,
-    "not_today": 9,
+    "future": 4,
+    "not_today": 8,
     "missed": 0,
     "ok_delayed": 0,
     "ok_late": 0
