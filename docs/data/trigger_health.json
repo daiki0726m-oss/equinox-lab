@@ -1,11 +1,14 @@
 {
- "generated_at": "2026-12-16T00:00:50.945093+09:00",
+ "generated_at": "2026-12-16T18:11:05.924778+09:00",
  "external_layer_ok": false,
  "last_external_dispatch": null,
  "silent_days": null,
  "manual_dispatches_ignored": 7,
  "window_days": 3,
  "daily": {
+  "2026-12-16": {
+   "bot": 3
+  },
   "2026-12-14": {
    "bot": 17
   },
@@ -42,9 +45,6 @@
   },
   "2026-12-03": {
    "bot": 4
-  },
-  "2026-12-02": {
-   "bot": 1
   }
  }
 }
