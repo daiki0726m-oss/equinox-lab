@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-20T00:47:36.558258+09:00",
+ "generated_at": "2026-12-20T03:57:34.349886+09:00",
  "capture": {
   "groups": {
    "flat": {
@@ -281,7 +281,7 @@
   "keep_reason": "週末の途中 (日曜 = 土曜の予想は確定済み)",
   "if_rebuilt": {
    "thresholds": {
-    "S": 35.3,
+    "S": 35.4,
     "A": 21.3,
     "B": 13.1,
     "C": 9.1
@@ -322,23 +322,23 @@
     "top3_sum": 0.4248
    },
    "thresholds_current_window": {
-    "top_prob": 0.1492,
-    "top3_sum": 0.3835
+    "top_prob": 0.1521,
+    "top3_sum": 0.3832
    },
    "block_rate_kept": {
-    "top_prob": 0.4211,
+    "top_prob": 0.4474,
     "top3_sum": 0.4474,
-    "either": 0.4474
+    "either": 0.4737
    },
    "block_rate_current_window": {
     "top_prob": 0.2895,
-    "top3_sum": 0.2368,
+    "top3_sum": 0.2632,
     "either": 0.3158
    },
    "diff_pt": {
-    "top_prob": 13.2,
-    "top3_sum": 21.1,
-    "either": 13.2
+    "top_prob": 15.8,
+    "top3_sum": 18.4,
+    "either": 15.8
    },
    "note": "閾値は据え置き (KEEP_BET_GATE)。比較のみ"
   }
