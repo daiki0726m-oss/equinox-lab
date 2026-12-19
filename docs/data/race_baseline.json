@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-19T21:53:30.277526+09:00",
+ "generated_at": "2026-12-20T00:47:36.558258+09:00",
  "capture": {
   "groups": {
    "flat": {
@@ -278,13 +278,13 @@
     "sample_period": "2026-10-10〜2026-12-20"
    }
   },
-  "keep_reason": "週末の途中 (土曜の予想の確定 (9:30) 後)",
+  "keep_reason": "週末の途中 (日曜 = 土曜の予想は確定済み)",
   "if_rebuilt": {
    "thresholds": {
-    "S": 35.1,
+    "S": 35.3,
     "A": 21.3,
-    "B": 12.9,
-    "C": 8.9
+    "B": 13.1,
+    "C": 9.1
    },
    "n": 400,
    "sample_period": "2026-10-11〜2026-12-20"
@@ -312,7 +312,7 @@
   "dispersion_ratio": 1.073,
   "dispersion_ratio_limit": 1.4,
   "prev_model_deployed_at": "2026-12-07 21:55:34",
-  "keep_reason": "週末の途中 (土曜の予想の確定 (9:30) 後)",
+  "keep_reason": "週末の途中 (日曜 = 土曜の予想は確定済み)",
   "sunday_check": {
    "available": true,
    "n": 38,
@@ -322,23 +322,23 @@
     "top3_sum": 0.4248
    },
    "thresholds_current_window": {
-    "top_prob": 0.1593,
-    "top3_sum": 0.3884
+    "top_prob": 0.1492,
+    "top3_sum": 0.3835
    },
    "block_rate_kept": {
-    "top_prob": 0.4737,
-    "top3_sum": 0.4737,
-    "either": 0.5
+    "top_prob": 0.4211,
+    "top3_sum": 0.4474,
+    "either": 0.4474
    },
    "block_rate_current_window": {
     "top_prob": 0.2895,
     "top3_sum": 0.2368,
-    "either": 0.3421
+    "either": 0.3158
    },
    "diff_pt": {
-    "top_prob": 18.4,
-    "top3_sum": 23.7,
-    "either": 15.8
+    "top_prob": 13.2,
+    "top3_sum": 21.1,
+    "either": 13.2
    },
    "note": "閾値は据え置き (KEEP_BET_GATE)。比較のみ"
   }
