@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-20T03:57:34.349886+09:00",
+ "generated_at": "2026-12-20T06:38:47.882124+09:00",
  "capture": {
   "groups": {
    "flat": {
@@ -281,10 +281,10 @@
   "keep_reason": "週末の途中 (日曜 = 土曜の予想は確定済み)",
   "if_rebuilt": {
    "thresholds": {
-    "S": 35.4,
-    "A": 21.3,
+    "S": 35.3,
+    "A": 21.4,
     "B": 13.1,
-    "C": 9.1
+    "C": 9.0
    },
    "n": 400,
    "sample_period": "2026-10-11〜2026-12-20"
@@ -322,7 +322,7 @@
     "top3_sum": 0.4248
    },
    "thresholds_current_window": {
-    "top_prob": 0.1521,
+    "top_prob": 0.1492,
     "top3_sum": 0.3832
    },
    "block_rate_kept": {
