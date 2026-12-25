@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-26T01:02:50.668835+09:00",
+ "generated_at": "2026-12-26T04:31:19.759578+09:00",
  "capture": {
   "groups": {
    "flat": {
@@ -215,31 +215,31 @@
   "thresholds": {
    "S": 31.7,
    "A": 19.5,
-   "B": 11.8,
-   "C": 7.9
+   "B": 11.7,
+   "C": 7.7
   },
   "calibrated_on": "補正後 (confidence.post_adjust 込み) の最終構成比",
   "mix_before_adjust": {
-   "S": 0.13,
-   "A": 0.25,
+   "S": 0.1325,
+   "A": 0.2475,
    "B": 0.33,
-   "C": 0.1775,
-   "D": 0.1125
+   "C": 0.18,
+   "D": 0.11
   },
   "mix_after_adjust": {
    "S": 0.18,
    "A": 0.24,
    "B": 0.29,
-   "C": 0.1775,
-   "D": 0.1125
+   "C": 0.18,
+   "D": 0.11
   },
-  "adjusted_share": 0.09,
+  "adjusted_share": 0.0875,
   "realized_mix": {
    "S": 0.1928,
    "A": 0.2169,
    "B": 0.3133,
-   "C": 0.2169,
-   "D": 0.0602
+   "C": 0.2048,
+   "D": 0.0723
   },
   "realized_n": 83,
   "realized_note": "各予測の時点の閾値・補正で付いた信頼度 (predictions_cache.confidence)",
@@ -248,8 +248,8 @@
    "S": 0.1928,
    "A": 0.2169,
    "B": 0.3133,
-   "C": 0.2169,
-   "D": 0.0602
+   "C": 0.2048,
+   "D": 0.0723
   },
   "realized_new_logic_n": 83,
   "by_scorecard": {
@@ -258,8 +258,8 @@
     "thresholds": {
      "S": 31.7,
      "A": 19.5,
-     "B": 11.8,
-     "C": 7.9
+     "B": 11.7,
+     "C": 7.7
     },
     "n": 400,
     "sample": "点数表 roi の◎ (印として付いた◎ 83件 + 影の印の◎ 120件 + 過去を roi で選び直した◎ 197件)",
@@ -290,15 +290,15 @@
   "window_matches_model": false,
   "model_retrained_uncommitted": false,
   "thresholds": {
-   "top_prob": 0.1575,
-   "top3_sum": 0.3873
+   "top_prob": 0.1593,
+   "top3_sum": 0.3943
   },
   "window_rule": "since_prev_model",
   "n_current": 12,
   "n_older": 38,
-  "sd_median_current": 0.8054,
+  "sd_median_current": 0.8257,
   "sd_median_older": 0.8079,
-  "dispersion_ratio": 1.003,
+  "dispersion_ratio": 1.022,
   "dispersion_ratio_limit": 1.4,
   "prev_model_deployed_at": "2026-12-15 03:59:29"
  },
