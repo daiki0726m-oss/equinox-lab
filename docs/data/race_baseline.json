@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-26T22:50:40.025862+09:00",
+ "generated_at": "2026-12-27T01:44:59.991918+09:00",
  "capture": {
   "groups": {
    "flat": {
@@ -278,13 +278,13 @@
     "sample_period": "2026-10-12〜2026-12-27"
    }
   },
-  "keep_reason": "週末の途中 (土曜の予想の確定 (9:30) 後)",
+  "keep_reason": "週末の途中 (日曜 = 土曜の予想は確定済み)",
   "if_rebuilt": {
    "thresholds": {
     "S": 31.7,
-    "A": 19.5,
+    "A": 19.2,
     "B": 11.6,
-    "C": 7.5
+    "C": 7.6
    },
    "n": 400,
    "sample_period": "2026-10-17〜2026-12-27"
@@ -312,7 +312,7 @@
   "dispersion_ratio": 1.026,
   "dispersion_ratio_limit": 1.4,
   "prev_model_deployed_at": "2026-12-15 03:59:29",
-  "keep_reason": "週末の途中 (土曜の予想の確定 (9:30) 後)",
+  "keep_reason": "週末の途中 (日曜 = 土曜の予想は確定済み)",
   "sunday_check": {
    "available": false,
    "n": 24,
