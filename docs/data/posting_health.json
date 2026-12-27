@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-27T16:52:30.387261+09:00",
+  "generated_at": "2026-12-27T23:53:44.491713+09:00",
   "today": "2026-12-27 (Sun)",
   "weekday": 6,
   "slots": {
@@ -51,8 +51,16 @@
     },
     "results": {
       "slot": "results",
-      "status": "future",
+      "status": "ok_late",
       "expected": "17:30 JST",
+      "deadline": "18:30 JST",
+      "recent_success": {
+        "created_at": "2026-12-27T17:31:55+09:00",
+        "title": "results",
+        "event": "workflow_dispatch",
+        "delay_minutes": 2
+      },
+      "delay_minutes": 2,
       "workflow": "auto_post_x.yml"
     },
     "fetch_monday": {
@@ -97,17 +105,17 @@
       "slot": "dashboard_predictions",
       "status": "ok",
       "expected": "開催日は常時",
-      "actual": "24レース (exported_at=2026-12-27T16:49:34.161144+09:00)"
+      "actual": "24レース (exported_at=2026-12-27T18:51:47.762069+09:00)"
     }
   },
   "summary": {
     "ok": 1,
     "missing": 0,
-    "future": 1,
+    "future": 0,
     "not_today": 7,
     "missed": 2,
     "ok_delayed": 0,
-    "ok_late": 2
+    "ok_late": 3
   },
   "missed_slots": [
     {
