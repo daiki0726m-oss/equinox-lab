@@ -1,8 +1,8 @@
 {
- "train_max_date": "2025-08-02",
- "val_min_date": "2025-08-02",
- "train_races": 19324,
- "val_races": 4831,
+ "train_max_date": "2025-08-03",
+ "val_min_date": "2025-08-09",
+ "train_races": 19362,
+ "val_races": 4841,
  "feature_count": 51,
  "si_track_adj": "legacy"
 }

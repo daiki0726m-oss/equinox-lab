@@ -1,96 +1,10 @@
 {
-  "generated_at": "2026-12-21T10:28:14.988776",
+  "generated_at": "2026-12-28T11:08:05.236428",
   "period": {
-    "from": "2026-09-28",
-    "to": "2026-12-21"
+    "from": "2026-10-05",
+    "to": "2026-12-28"
   },
   "weekly": {
-    "2026-09-28": {
-      "by_tier": {
-        "S": {
-          "ワイド": {
-            "spend": 4200,
-            "return": 5600,
-            "hits": 7,
-            "races": 7,
-            "roi_pct": 133.3
-          },
-          "三連複": {
-            "spend": 7400,
-            "return": 9380,
-            "hits": 2,
-            "races": 7,
-            "roi_pct": 126.8
-          },
-          "単勝": {
-            "spend": 300,
-            "return": 180,
-            "hits": 1,
-            "races": 3,
-            "roi_pct": 60.0
-          }
-        },
-        "A": {
-          "ワイド": {
-            "spend": 3500,
-            "return": 3790,
-            "hits": 8,
-            "races": 6,
-            "roi_pct": 108.3
-          },
-          "三連複": {
-            "spend": 8400,
-            "return": 3680,
-            "hits": 2,
-            "races": 6,
-            "roi_pct": 43.8
-          },
-          "単勝": {
-            "spend": 100,
-            "return": 0,
-            "hits": 0,
-            "races": 1,
-            "roi_pct": 0.0
-          }
-        },
-        "B": {
-          "三連複": {
-            "spend": 500,
-            "return": 0,
-            "hits": 0,
-            "races": 1,
-            "roi_pct": 0.0
-          },
-          "ワイド": {
-            "spend": 600,
-            "return": 0,
-            "hits": 0,
-            "races": 1,
-            "roi_pct": 0.0
-          }
-        }
-      },
-      "overall": {
-        "ワイド": {
-          "spend": 8300,
-          "return": 9390,
-          "hits": 15,
-          "roi_pct": 113.1
-        },
-        "三連複": {
-          "spend": 16300,
-          "return": 13060,
-          "hits": 4,
-          "roi_pct": 80.1
-        },
-        "単勝": {
-          "spend": 400,
-          "return": 180,
-          "hits": 1,
-          "roi_pct": 45.0
-        }
-      }
-    },
     "2026-10-05": {
       "by_tier": {
         "S": {
@@ -1047,117 +961,163 @@
           "roi_pct": 142.4
         }
       }
+    },
+    "2026-12-21": {
+      "by_tier": {
+        "S": {
+          "ワイド": {
+            "spend": 600,
+            "return": 660,
+            "hits": 2,
+            "races": 1,
+            "roi_pct": 110.0
+          },
+          "三連複": {
+            "spend": 1000,
+            "return": 1380,
+            "hits": 1,
+            "races": 1,
+            "roi_pct": 138.0
+          }
+        },
+        "A": {
+          "三連複": {
+            "spend": 2800,
+            "return": 2300,
+            "hits": 1,
+            "races": 4,
+            "roi_pct": 82.1
+          },
+          "ワイド": {
+            "spend": 2400,
+            "return": 2810,
+            "hits": 4,
+            "races": 4,
+            "roi_pct": 117.1
+          }
+        },
+        "B": {
+          "三連複": {
+            "spend": 2400,
+            "return": 0,
+            "hits": 0,
+            "races": 4,
+            "roi_pct": 0.0
+          },
+          "ワイド": {
+            "spend": 2300,
+            "return": 3050,
+            "hits": 3,
+            "races": 4,
+            "roi_pct": 132.6
+          }
+        }
+      },
+      "overall": {
+        "ワイド": {
+          "spend": 5300,
+          "return": 6520,
+          "hits": 9,
+          "roi_pct": 123.0
+        },
+        "三連複": {
+          "spend": 6200,
+          "return": 3680,
+          "hits": 2,
+          "roi_pct": 59.4
+        }
+      }
     }
   },
   "rolling_4w": {
-    "2026-09-28": {
-      "ワイド": {
-        "spend": 8300,
-        "return": 9390,
-        "roi_pct": 113.1,
-        "window_weeks": 1
-      },
-      "三連複": {
-        "spend": 16300,
-        "return": 13060,
-        "roi_pct": 80.1,
-        "window_weeks": 1
-      },
-      "単勝": {
-        "spend": 400,
-        "return": 180,
-        "roi_pct": 45.0,
-        "window_weeks": 1
-      }
-    },
     "2026-10-05": {
       "ワイド": {
-        "spend": 14300,
-        "return": 12720,
-        "roi_pct": 89.0,
-        "window_weeks": 2
+        "spend": 6000,
+        "return": 3330,
+        "roi_pct": 55.5,
+        "window_weeks": 1
       },
       "三連複": {
-        "spend": 30400,
-        "return": 26260,
-        "roi_pct": 86.4,
-        "window_weeks": 2
-      },
-      "単勝": {
-        "spend": 800,
-        "return": 350,
-        "roi_pct": 43.8,
-        "window_weeks": 2
+        "spend": 14100,
+        "return": 13200,
+        "roi_pct": 93.6,
+        "window_weeks": 1
       },
       "馬連": {
         "spend": 200,
         "return": 0,
         "roi_pct": 0.0,
-        "window_weeks": 2
+        "window_weeks": 1
+      },
+      "単勝": {
+        "spend": 400,
+        "return": 170,
+        "roi_pct": 42.5,
+        "window_weeks": 1
       }
     },
     "2026-10-12": {
       "ワイド": {
-        "spend": 24900,
-        "return": 20610,
-        "roi_pct": 82.8,
-        "window_weeks": 3
+        "spend": 16600,
+        "return": 11220,
+        "roi_pct": 67.6,
+        "window_weeks": 2
       },
       "三連複": {
-        "spend": 51500,
-        "return": 37970,
-        "roi_pct": 73.7,
-        "window_weeks": 3
-      },
-      "単勝": {
-        "spend": 1400,
-        "return": 1130,
-        "roi_pct": 80.7,
-        "window_weeks": 3
+        "spend": 35200,
+        "return": 24910,
+        "roi_pct": 70.8,
+        "window_weeks": 2
       },
       "馬連": {
         "spend": 300,
         "return": 0,
         "roi_pct": 0.0,
-        "window_weeks": 3
+        "window_weeks": 2
+      },
+      "単勝": {
+        "spend": 1000,
+        "return": 950,
+        "roi_pct": 95.0,
+        "window_weeks": 2
       },
       "複勝": {
         "spend": 600,
         "return": 660,
         "roi_pct": 110.0,
-        "window_weeks": 3
+        "window_weeks": 2
       }
     },
     "2026-10-19": {
       "ワイド": {
-        "spend": 32100,
-        "return": 28790,
-        "roi_pct": 89.7,
-        "window_weeks": 4
+        "spend": 23800,
+        "return": 19400,
+        "roi_pct": 81.5,
+        "window_weeks": 3
       },
       "三連複": {
-        "spend": 63500,
-        "return": 41860,
-        "roi_pct": 65.9,
-        "window_weeks": 4
-      },
-      "単勝": {
-        "spend": 2000,
-        "return": 1130,
-        "roi_pct": 56.5,
-        "window_weeks": 4
+        "spend": 47200,
+        "return": 28800,
+        "roi_pct": 61.0,
+        "window_weeks": 3
       },
       "馬連": {
         "spend": 500,
         "return": 0,
         "roi_pct": 0.0,
-        "window_weeks": 4
+        "window_weeks": 3
+      },
+      "単勝": {
+        "spend": 1600,
+        "return": 950,
+        "roi_pct": 59.4,
+        "window_weeks": 3
       },
       "複勝": {
         "spend": 1000,
         "return": 1100,
         "roi_pct": 110.0,
-        "window_weeks": 4
+        "window_weeks": 3
       }
     },
     "2026-10-26": {
@@ -1361,6 +1321,20 @@
         "roi_pct": 88.2,
         "window_weeks": 4
       }
+    },
+    "2026-12-21": {
+      "ワイド": {
+        "spend": 36300,
+        "return": 27590,
+        "roi_pct": 76.0,
+        "window_weeks": 4
+      },
+      "三連複": {
+        "spend": 43800,
+        "return": 28270,
+        "roi_pct": 64.5,
+        "window_weeks": 4
+      }
     }
   },
   "anomalies": [
@@ -1374,21 +1348,21 @@
   ],
   "segments": {
     "trio_focus_band": {
-      "spend": 113000,
-      "return": 83060,
-      "hits": 32,
-      "races": 84,
+      "spend": 102200,
+      "return": 75280,
+      "hits": 31,
+      "races": 79,
       "kind": "funded",
-      "roi_pct": 73.5,
+      "roi_pct": 73.7,
       "flag": "🔻 要降格レビュー (n>=50 & ROI<80%)"
     },
     "W1_S_2勝_中距離_単勝": {
       "spend": 500,
-      "return": 490,
-      "hits": 2,
+      "return": 270,
+      "hits": 1,
       "races": 5,
       "kind": "observation",
-      "roi_pct": 98.0,
+      "roi_pct": 54.0,
       "flag": ""
     },
     "W2_函館ダート_単勝": {
@@ -1400,25 +1374,25 @@
     },
     "chu_mark_複勝": {
       "n": 802,
-      "top3_hits": 101,
-      "top3_rate_pct": 12.6
+      "top3_hits": 103,
+      "top3_rate_pct": 12.8
     },
     "chu_単勝_7-20倍": {
-      "spend": 6000,
+      "spend": 5600,
       "return": 2590,
       "hits": 1,
-      "races": 60,
+      "races": 56,
       "kind": "observation",
-      "roi_pct": 43.2,
+      "roi_pct": 46.2,
       "flag": ""
     },
     "chu_単勝_20-50倍": {
-      "spend": 13000,
+      "spend": 11100,
       "return": 9030,
       "hits": 2,
-      "races": 130,
+      "races": 111,
       "kind": "observation",
-      "roi_pct": 69.5,
+      "roi_pct": 81.4,
       "flag": ""
     }
   },
@@ -1431,8 +1405,6 @@
   },
   "population_counts": {
     "days": [
-      "20261003",
-      "20261004",
       "20261010",
       "20261011",
       "20261012",
@@ -1457,15 +1429,17 @@
       "20261212",
       "20261213",
       "20261219",
-      "20261220"
+      "20261220",
+      "20261226",
+      "20261227"
     ],
     "races_with_results": 804,
-    "races_funded": 185,
-    "posted_races": 192,
-    "band_funded": 84,
-    "band_by_posted_odds": 42,
-    "band_overlap": 37,
-    "band_by_posted_odds_unfunded": 5,
+    "races_funded": 180,
+    "posted_races": 169,
+    "band_funded": 79,
+    "band_by_posted_odds": 34,
+    "band_overlap": 32,
+    "band_by_posted_odds_unfunded": 2,
     "missing_posted_odds": 0
   }
 }
