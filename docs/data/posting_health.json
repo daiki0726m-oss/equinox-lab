@@ -1,5 +1,5 @@
 {
-  "generated_at": "2026-12-29T12:47:44.398987+09:00",
+  "generated_at": "2026-12-29T20:45:50.882076+09:00",
   "today": "2026-12-29 (Tue)",
   "weekday": 1,
   "slots": {
@@ -19,17 +19,25 @@
     },
     "weekday": {
       "slot": "weekday",
-      "status": "ok",
+      "status": "ok_late",
       "expected": "12:30 JST",
-      "actual": "2026-12-29T12:34:57+09:00",
-      "delay_minutes": 5,
-      "event": "workflow_dispatch",
+      "deadline": "15:00 JST",
+      "recent_success": {
+        "created_at": "2026-12-29T13:37:46+09:00",
+        "title": "cron",
+        "event": "schedule",
+        "delay_minutes": 68
+      },
+      "delay_minutes": 68,
       "workflow": "auto_post_x.yml"
     },
     "evening": {
       "slot": "evening",
-      "status": "future",
+      "status": "ok",
       "expected": "20:00 JST",
+      "actual": "2026-12-29T20:29:57+09:00",
+      "delay_minutes": 30,
+      "event": "schedule",
       "workflow": "auto_post_x.yml"
     },
     "weekend_morning_predict": {
@@ -90,11 +98,11 @@
   "summary": {
     "ok": 1,
     "missing": 0,
-    "future": 1,
+    "future": 0,
     "not_today": 9,
     "missed": 0,
     "ok_delayed": 0,
-    "ok_late": 1
+    "ok_late": 2
   },
   "missed_slots": []
 }
