@@ -1,12 +1,20 @@
 {
-  "generated_at": "2027-01-01T07:21:12.873385+09:00",
+  "generated_at": "2027-01-01T11:55:57.393772+09:00",
   "today": "2027-01-01 (Fri)",
   "weekday": 4,
   "slots": {
     "morning": {
       "slot": "morning",
-      "status": "future",
+      "status": "ok_late",
       "expected": "07:30 JST",
+      "deadline": "11:00 JST",
+      "recent_success": {
+        "created_at": "2027-01-01T08:46:54+09:00",
+        "title": "morning",
+        "event": "workflow_dispatch",
+        "delay_minutes": 77
+      },
+      "delay_minutes": 77,
       "workflow": "auto_post_x.yml"
     },
     "weekday": {
@@ -59,11 +67,16 @@
     },
     "fetch_friday": {
       "slot": "fetch_friday",
-      "status": "missing",
+      "status": "ok_late",
       "expected": "06:00 JST",
       "deadline": "09:00 JST",
-      "fallback_mode": "auto",
-      "action": "gh workflow run auto_post_x.yml --ref main -f mode=auto",
+      "recent_success": {
+        "created_at": "2027-01-01T10:50:41+09:00",
+        "title": "📅 fetch weekend races",
+        "event": "schedule",
+        "delay_minutes": 291
+      },
+      "delay_minutes": 291,
       "workflow": "fetch_weekend_races.yml"
     },
     "fetch_saturday": {
@@ -81,12 +94,12 @@
   },
   "summary": {
     "ok": 0,
-    "missing": 1,
-    "future": 3,
+    "missing": 0,
+    "future": 2,
     "not_today": 8,
     "missed": 0,
     "ok_delayed": 0,
-    "ok_late": 0
+    "ok_late": 2
   },
   "missed_slots": []
 }
