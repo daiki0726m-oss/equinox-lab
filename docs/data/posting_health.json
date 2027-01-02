@@ -1,5 +1,5 @@
 {
-  "generated_at": "2027-01-02T12:45:15.214633+09:00",
+  "generated_at": "2027-01-02T19:55:16.374399+09:00",
   "today": "2027-01-02 (Sat)",
   "weekday": 5,
   "slots": {
@@ -51,8 +51,9 @@
     },
     "results": {
       "slot": "results",
-      "status": "future",
+      "status": "missed",
       "expected": "17:30 JST",
+      "deadline": "18:30 JST",
       "workflow": "auto_post_x.yml"
     },
     "fetch_monday": {
@@ -106,9 +107,9 @@
   "summary": {
     "ok": 0,
     "missing": 1,
-    "future": 1,
+    "future": 0,
     "not_today": 7,
-    "missed": 2,
+    "missed": 3,
     "ok_delayed": 0,
     "ok_late": 2
   },
@@ -124,6 +125,12 @@
       "workflow": "auto_post_x.yml",
       "expected": "09:30 JST",
       "deadline": "11:00 JST"
+    },
+    {
+      "slot": "results",
+      "workflow": "auto_post_x.yml",
+      "expected": "17:30 JST",
+      "deadline": "18:30 JST"
     }
   ]
 }
